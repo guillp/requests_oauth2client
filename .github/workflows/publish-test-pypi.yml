@@ -9,6 +9,10 @@ permissions:
 jobs:
   publish_dev_build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
@@ -22,7 +26,5 @@ jobs:
       - name: publish to Test PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
-          user: __token__
-          password: ${{ secrets.TEST_PYPI_API_TOKEN}}
           repository-url: https://test.pypi.org/legacy/
-          skip-existing: true
+          attestations: true

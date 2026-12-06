@@ -1,8 +1,16 @@
+import pytest
 from freezegun import freeze_time
-from jwskate import EncryptionAlgs, Jwk, Jwt
+from jwskate import EncryptionAlgs, Jwk, Jwt, SignatureAlgs
 from yarl import URL
 
-from requests_oauth2client import IdToken, OAuth2Client
+from requests_oauth2client import (
+    AuthorizationResponse,
+    BearerToken,
+    IdToken,
+    InvalidIdToken,
+    MismatchingIdTokenAudience,
+    OAuth2Client,
+)
 from tests.utils import RequestsMocker
 
 
@@ -53,7 +61,14 @@ def test_encrypted_id_token(requests_mock: RequestsMocker) -> None:
     authorization_endpoint = "https://as.local/authorize"
     issuer = "https://issuer"
 
-    claims = {"iss": issuer, "iat": Jwt.timestamp(), "exp": Jwt.timestamp(60), "sub": subject, "nonce": nonce}
+    claims = {
+        "iss": issuer,
+        "iat": Jwt.timestamp(),
+        "exp": Jwt.timestamp(60),
+        "sub": subject,
+        "aud": client_id,
+        "nonce": nonce,
+    }
     id_token = Jwt.sign_and_encrypt(
         claims, sign_key=id_token_signature_key, enc_key=id_token_encryption_key, enc=EncryptionAlgs.A256CBC_HS512
     )
@@ -89,3 +104,33 @@ def test_encrypted_id_token(requests_mock: RequestsMocker) -> None:
     token_resp = client.authorization_code(authorization_response, validate=True)
     assert isinstance(token_resp.id_token, IdToken)
     assert token_resp.id_token.claims == claims
+
+
+@pytest.mark.parametrize("aud_claim", [None, [], ["other_audience"]])
+def test_id_token_aud_claim_is_required(token_endpoint: str, aud_claim: list[str] | None) -> None:
+    """ID Tokens without a valid `aud` claim must be rejected (OIDC Core 3.1.3.7)."""
+    client_id = "my_client_id"
+    issuer = "http://issuer.local"
+    sig_jwk = Jwk.generate(alg=SignatureAlgs.RS256).with_kid_thumbprint()
+
+    claims = {
+        "iss": issuer,
+        "sub": "mysub",
+        "iat": Jwt.timestamp(),
+        "exp": Jwt.timestamp(60),
+    }
+    if aud_claim is not None:
+        claims["aud"] = aud_claim
+
+    with pytest.raises((InvalidIdToken, MismatchingIdTokenAudience), match="aud"):
+        BearerToken(
+            access_token="access_token",
+            id_token=Jwt.sign(claims, sig_jwk).value,
+        ).validate_id_token(
+            client=OAuth2Client(
+                token_endpoint,
+                client_id=client_id,
+                authorization_server_jwks=sig_jwk.public_jwk().as_jwks(),
+            ),
+            azr=AuthorizationResponse(code="code", issuer=issuer),
+        )

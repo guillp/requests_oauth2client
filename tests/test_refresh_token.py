@@ -48,6 +48,7 @@ def test_refresh_token(
     revocation_request_validator(requests_mock.last_request, new_access_token, "access_token")
     client_secret_post_auth_validator(requests_mock.last_request, client_id=client_id, client_secret=client_secret)
 
+    assert token_resp.refresh_token is not None
     assert client.revoke_refresh_token(token_resp.refresh_token) is True
 
     assert requests_mock.last_request is not None
