@@ -279,8 +279,8 @@ class DPoPKey:
             as_nonce: The Authorization Server nonce.
             rs_nonce: The Resource Server nonce.
             lifetime: The lifetime for generated proofs, in seconds.
-              If None (default), no `exp` claim will be included in proofs,
-              as specified in RFC9449.
+                If None (default), no `exp` claim will be included in proofs,
+                as specified in RFC9449.
         """
         if alg not in jwskate.SignatureAlgs.ALL_ASYMMETRIC:
             raise InvalidDPoPAlg(alg)
