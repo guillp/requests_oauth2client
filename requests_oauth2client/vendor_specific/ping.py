@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import requests  # noqa: TC002
+if TYPE_CHECKING:
+    import requests
+    import requests.auth
 
 from requests_oauth2client import OAuth2Client
 

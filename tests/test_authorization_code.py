@@ -160,7 +160,7 @@ def test_authorization_code_legacy(
     )
     resp = requests.get(authorization_request.uri, allow_redirects=False)
     assert resp.status_code == 302
-    location = resp.headers.get("Location")
+    location = resp.headers["Location"]
     assert location == str(authorization_response)
     assert requests_mock.last_request is not None
     qs = parse_url_encoded(requests_mock.last_request.query)

@@ -174,5 +174,8 @@ line-length = 120
 reflow = true
 reflow-mode = "semantic-line-breaks"
 
+[tool.rumdl.per-file-ignores]
+"README.md" = ["MD052"]
+
 [tool.rumdl.MD057]
 enabled = false
