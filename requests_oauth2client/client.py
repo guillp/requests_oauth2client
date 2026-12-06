@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import warnings
-from typing import TYPE_CHECKING, Any, ClassVar, TypeVar
+from typing import TYPE_CHECKING, Any, ClassVar, NoReturn, TypeVar
 
 import requests
 from attrs import Attribute, field, frozen
@@ -39,6 +39,7 @@ from .exceptions import (
     InvalidScope,
     InvalidTarget,
     InvalidTokenResponse,
+    OAuth2Error,
     RevocationError,
     ServerError,
     SlowDown,
@@ -620,6 +621,55 @@ keeps trying to obey the new DPoP `nonce` values as provided by the Authorizatio
         else:
             return token_response
 
+    def _raise_endpoint_error(
+        self,
+        response: requests.Response,
+        *,
+        default_exc_class: type[EndpointError],
+        invalid_response_exc_class: type[OAuth2Error],
+        invalid_response_description: str | None = None,
+    ) -> NoReturn:
+        """Parse a standardised error response and raise the matching exception.
+
+        All OAuth 2.x backend endpoints signal errors in the same standardised way: a JSON body
+        containing `error`, `error_description` and `error_uri` members. This extracts those
+        members and raises the matching exception class, as defined in `exception_classes`
+        (or `default_exc_class` if the returned `error` is not referenced there).
+
+        Args:
+            response: the error `Response` as returned by the endpoint.
+            default_exc_class: the exception class to raise if the returned `error` is unknown.
+            invalid_response_exc_class: the exception class to raise if the response does not
+                contain a standardised error body.
+            invalid_response_description: an optional description to set on the exception raised
+                for non-standardised error responses.
+
+        Raises:
+            EndpointError: or one of its subclasses, if the response contains a standardised error.
+            OAuth2Error: as `invalid_response_exc_class`, if the response does not contain a
+                standardised error body.
+
+        """
+        try:
+            data = response.json()
+            error = data["error"]
+            error_description = data.get("error_description")
+            error_uri = data.get("error_uri")
+            exception_class = self.exception_classes.get(error, default_exc_class)
+        except Exception as exc:
+            raise invalid_response_exc_class(
+                response=response,
+                client=self,
+                description=invalid_response_description,
+            ) from exc
+        raise exception_class(
+            response=response,
+            client=self,
+            error=error,
+            description=error_description,
+            uri=error_uri,
+        )
+
     def on_token_error(
         self,
         response: requests.Response,
@@ -644,26 +694,12 @@ keeps trying to obey the new DPoP `nonce` values as provided by the Authorizatio
                 error response.
 
         """
-        try:
-            data = response.json()
-            error = data["error"]
-            error_description = data.get("error_description")
-            error_uri = data.get("error_uri")
-            exception_class = self.exception_classes.get(error, UnknownTokenEndpointError)
-            exception = exception_class(
-                response=response,
-                client=self,
-                error=error,
-                description=error_description,
-                uri=error_uri,
-            )
-        except Exception as exc:
-            raise InvalidTokenResponse(
-                response=response,
-                client=self,
-                description=f"An error happened while processing the error response: {exc}",
-            ) from exc
-        raise exception
+        self._raise_endpoint_error(
+            response,
+            default_exc_class=UnknownTokenEndpointError,
+            invalid_response_exc_class=InvalidTokenResponse,
+            invalid_response_description="An error happened while processing the error response",
+        )
 
     def client_credentials(
         self,
@@ -1156,22 +1192,11 @@ keeps trying to obey the new DPoP `nonce` values as provided by the Authorizatio
             UnknownTokenEndpointError: For unknown/unhandled errors.
 
         """
-        try:
-            data = response.json()
-            error = data["error"]
-            error_description = data.get("error_description")
-            error_uri = data.get("error_uri")
-            exception_class = self.exception_classes.get(error, UnknownTokenEndpointError)
-            exception = exception_class(
-                response=response,
-                client=self,
-                error=error,
-                description=error_description,
-                uri=error_uri,
-            )
-        except Exception as exc:
-            raise InvalidPushedAuthorizationResponse(response=response, client=self) from exc
-        raise exception
+        self._raise_endpoint_error(
+            response,
+            default_exc_class=UnknownTokenEndpointError,
+            invalid_response_exc_class=InvalidPushedAuthorizationResponse,
+        )
 
     def userinfo(self, access_token: BearerToken | str) -> Any:
         """Call the UserInfo endpoint.
@@ -1555,22 +1580,11 @@ Invalid `token_type_hint`. To test arbitrary `token_type_hint` values, you must 
             UnknownIntrospectionError: if the response is not a standard error response.
 
         """
-        try:
-            data = response.json()
-            error = data["error"]
-            error_description = data.get("error_description")
-            error_uri = data.get("error_uri")
-            exception_class = self.exception_classes.get(error, IntrospectionError)
-            exception = exception_class(
-                response=response,
-                client=self,
-                error=error,
-                description=error_description,
-                uri=error_uri,
-            )
-        except Exception as exc:
-            raise UnknownIntrospectionError(response=response, client=self) from exc
-        raise exception
+        self._raise_endpoint_error(
+            response,
+            default_exc_class=IntrospectionError,
+            invalid_response_exc_class=UnknownIntrospectionError,
+        )
 
     def backchannel_authentication_request(  # noqa: PLR0913
         self,
@@ -1617,11 +1631,11 @@ Invalid `token_type_hint`. To test arbitrary `token_type_hint` values, you must 
 
         """
         if not (login_hint or login_hint_token or id_token_hint):
-            msg = "One of `login_hint`, `login_hint_token` or `ìd_token_hint` must be provided"
+            msg = "One of `login_hint`, `login_hint_token` or `id_token_hint` must be provided"
             raise InvalidBackchannelAuthenticationRequestHintParam(msg)
 
         if (login_hint_token and id_token_hint) or (login_hint and id_token_hint) or (login_hint_token and login_hint):
-            msg = "Only one of `login_hint`, `login_hint_token` or `ìd_token_hint` must be provided"
+            msg = "Only one of `login_hint`, `login_hint_token` or `id_token_hint` must be provided"
             raise InvalidBackchannelAuthenticationRequestHintParam(msg)
 
         requests_kwargs = requests_kwargs or {}
@@ -1724,22 +1738,11 @@ Invalid `token_type_hint`. To test arbitrary `token_type_hint` values, you must 
             InvalidBackChannelAuthenticationResponse: for non-standard error responses.
 
         """
-        try:
-            data = response.json()
-            error = data["error"]
-            error_description = data.get("error_description")
-            error_uri = data.get("error_uri")
-            exception_class = self.exception_classes.get(error, BackChannelAuthenticationError)
-            exception = exception_class(
-                response=response,
-                client=self,
-                error=error,
-                description=error_description,
-                uri=error_uri,
-            )
-        except Exception as exc:
-            raise InvalidBackChannelAuthenticationResponse(response=response, client=self) from exc
-        raise exception
+        self._raise_endpoint_error(
+            response,
+            default_exc_class=BackChannelAuthenticationError,
+            invalid_response_exc_class=InvalidBackChannelAuthenticationResponse,
+        )
 
     def authorize_device(
         self,
@@ -1815,22 +1818,11 @@ Invalid `token_type_hint`. To test arbitrary `token_type_hint` values, you must 
             InvalidDeviceAuthorizationResponse: for non-standard error responses.
 
         """
-        try:
-            data = response.json()
-            error = data["error"]
-            error_description = data.get("error_description")
-            error_uri = data.get("error_uri")
-            exception_class = self.exception_classes.get(error, DeviceAuthorizationError)
-            exception = exception_class(
-                response=response,
-                client=self,
-                error=error,
-                description=error_description,
-                uri=error_uri,
-            )
-        except Exception as exc:
-            raise InvalidDeviceAuthorizationResponse(response=response, client=self) from exc
-        raise exception
+        self._raise_endpoint_error(
+            response,
+            default_exc_class=DeviceAuthorizationError,
+            invalid_response_exc_class=InvalidDeviceAuthorizationResponse,
+        )
 
     def update_authorization_server_public_keys(self, requests_kwargs: dict[str, Any] | None = None) -> JwkSet:
         """Update the cached AS public keys by retrieving them from its `jwks_uri`.
