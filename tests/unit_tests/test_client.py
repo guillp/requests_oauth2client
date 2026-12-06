@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import secrets
 from datetime import datetime, timedelta, timezone
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pytest
 import requests.auth
@@ -939,6 +939,117 @@ def test_introspection_jwt(
 
     assert requests_mock.called_once
     introspection_request_validator(requests_mock.last_request, token="access_token")
+
+
+def _make_jwt_introspection_response(
+    issuer: str,
+    private_jwk: Jwk,
+    token_introspection: dict[str, Any],
+    *,
+    typ: str = "token-introspection+jwt",
+    iss: str | None = None,
+) -> str:
+    iat = int(datetime.now(tz=timezone.utc).timestamp())
+    jwt = Jwt.sign(
+        claims={
+            "iss": iss or issuer,
+            "aud": "https://rs.example.com",
+            "iat": iat,
+            "token_introspection": token_introspection,
+        },
+        key=private_jwk,
+        alg="RS256",
+        typ=typ,
+    )
+    return str(jwt)
+
+
+def test_introspection_jwt_response(
+    requests_mock: RequestsMocker,
+    token_endpoint: str,
+    introspection_endpoint: str,
+    client_id: str,
+    client_secret: str,
+    issuer: str,
+    private_jwk: Jwk,
+    public_jwk: Jwk,
+) -> None:
+    client = OAuth2Client(
+        token_endpoint,
+        auth=(client_id, client_secret),
+        introspection_endpoint=introspection_endpoint,
+        issuer=issuer,
+        authorization_server_jwks=JwkSet({"keys": [public_jwk.with_usage_parameters()]}),
+    )
+    token_introspection = {"active": True, "scope": "read write", "client_id": client_id}
+    jwt_response = _make_jwt_introspection_response(issuer, private_jwk, token_introspection)
+    requests_mock.post(
+        introspection_endpoint,
+        text=jwt_response,
+        headers={"Content-Type": "application/token-introspection+jwt"},
+    )
+
+    data = client.introspect_token("access_token", jwt_response=True)
+
+    assert data == token_introspection
+    assert requests_mock.called_once
+    assert requests_mock.last_request is not None
+    assert requests_mock.last_request.headers["Accept"] == "application/token-introspection+jwt"
+
+
+def test_introspection_jwt_response_invalid(
+    requests_mock: RequestsMocker,
+    token_endpoint: str,
+    introspection_endpoint: str,
+    client_id: str,
+    client_secret: str,
+    issuer: str,
+    private_jwk: Jwk,
+    public_jwk: Jwk,
+) -> None:
+    client = OAuth2Client(
+        token_endpoint,
+        auth=(client_id, client_secret),
+        introspection_endpoint=introspection_endpoint,
+        issuer=issuer,
+        authorization_server_jwks=JwkSet({"keys": [public_jwk.with_usage_parameters()]}),
+    )
+    token_introspection = {"active": False}
+
+    requests_mock.post(
+        introspection_endpoint,
+        text="not-a-jwt",
+        headers={"Content-Type": "application/token-introspection+jwt"},
+    )
+    with pytest.raises(UnknownIntrospectionError):
+        client.introspect_token("access_token", jwt_response=True)
+
+    requests_mock.post(
+        introspection_endpoint,
+        text=_make_jwt_introspection_response(issuer, private_jwk, token_introspection, typ="jwt"),
+        headers={"Content-Type": "application/token-introspection+jwt"},
+    )
+    with pytest.raises(UnknownIntrospectionError):
+        client.introspect_token("access_token", jwt_response=True)
+
+    requests_mock.post(
+        introspection_endpoint,
+        text=_make_jwt_introspection_response(
+            issuer, private_jwk, token_introspection, iss="https://other-issuer.example"
+        ),
+        headers={"Content-Type": "application/token-introspection+jwt"},
+    )
+    with pytest.raises(UnknownIntrospectionError):
+        client.introspect_token("access_token", jwt_response=True)
+
+    other_key = Jwk.generate(kty="RSA", kid="other", alg="RS256")
+    requests_mock.post(
+        introspection_endpoint,
+        text=_make_jwt_introspection_response(issuer, other_key, token_introspection),
+        headers={"Content-Type": "application/token-introspection+jwt"},
+    )
+    with pytest.raises(UnknownIntrospectionError):
+        client.introspect_token("access_token", jwt_response=True)
 
 
 def test_introspection_unknown_error(
