@@ -90,7 +90,9 @@ class BackChannelAuthenticationResponse:
             AttributeError: if the attribute is not present in the response
 
         """
-        return self.other.get(key) or super().__getattribute__(key)
+        if key in self.other:
+            return self.other[key]
+        return super().__getattribute__(key)
 
 
 @define(init=False)

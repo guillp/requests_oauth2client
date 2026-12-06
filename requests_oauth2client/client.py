@@ -713,7 +713,7 @@ keeps trying to obey the new DPoP `nonce` values as provided by the Authorizatio
         code: str | AuthorizationResponse,
         *,
         validate: bool = True,
-        dpop: bool = False,
+        dpop: bool | None = None,
         dpop_key: DPoPKey | None = None,
         requests_kwargs: dict[str, Any] | None = None,
         **token_kwargs: Any,
@@ -750,7 +750,7 @@ keeps trying to obey the new DPoP `nonce` values as provided by the Authorizatio
             token_kwargs.setdefault("code_verifier", code.code_verifier)
             token_kwargs.setdefault("redirect_uri", code.redirect_uri)
             azr = code
-            dpop_key = code.dpop_key
+            dpop_key = code.dpop_key or dpop_key
             code = code.code
 
         requests_kwargs = requests_kwargs or {}
@@ -804,7 +804,7 @@ keeps trying to obey the new DPoP `nonce` values as provided by the Authorizatio
         self,
         device_code: str | DeviceAuthorizationResponse,
         *,
-        dpop: bool = False,
+        dpop: bool | None = None,
         dpop_key: DPoPKey | None = None,
         requests_kwargs: dict[str, Any] | None = None,
         **token_kwargs: Any,
@@ -886,7 +886,7 @@ keeps trying to obey the new DPoP `nonce` values as provided by the Authorizatio
         actor_token: str | BearerToken | IdToken | None = None,
         actor_token_type: str | None = None,
         requested_token_type: str | None = None,
-        dpop: bool = False,
+        dpop: bool | None = None,
         dpop_key: DPoPKey | None = None,
         requests_kwargs: dict[str, Any] | None = None,
         **token_kwargs: Any,
@@ -944,7 +944,7 @@ keeps trying to obey the new DPoP `nonce` values as provided by the Authorizatio
         self,
         assertion: Jwt | str,
         *,
-        dpop: bool = False,
+        dpop: bool | None = None,
         dpop_key: DPoPKey | None = None,
         requests_kwargs: dict[str, Any] | None = None,
         **token_kwargs: Any,
@@ -2065,8 +2065,8 @@ Mismatching `issuer` value in discovery document (received '{discovery.get("issu
         exc_type: type[BaseException] | None,
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
-    ) -> bool:
-        return True
+    ) -> None:
+        """Do not suppress exceptions raised inside the `with` block."""
 
     def _require_endpoint(self, endpoint: str) -> str:
         """Check that a required endpoint url is set."""
