@@ -86,14 +86,12 @@ repos:
         name: "🐚 Shell · bashate · Check shell script code style"
         args: [--max-line-length, "120"]
 
-  - repo: https://github.com/jvllmr/pre-commit-prettier
-    rev: 4b2297bf73a9e72d94d97e73ad424e502bd43a74 # frozen: v3.9.10
+  - repo: https://github.com/biomejs/pre-commit
+    rev: 3ca35879979221bf1f403d65f2243655a4da388f # frozen: v2.6.10
     hooks:
-      - id: prettier
-        name: "✨ Misc · prettier · Format misc web files"
-        types_or: [yaml, html, scss]
-        additional_dependencies:
-          - prettier@3.7.4
+      - id: biome-format
+        name: "✨ Misc · biome · Format yaml files"
+        types_or: [yaml]
 
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # frozen: v6.0.0
