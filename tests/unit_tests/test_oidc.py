@@ -664,6 +664,7 @@ def test_id_token_signed_with_client_secret(token_endpoint: str) -> None:
         "exp": Jwt.timestamp(60),
         "auth_time": Jwt.timestamp(),
         "azr": client_id,
+        "aud": client_id,
     }
 
     alg = "HS256"
