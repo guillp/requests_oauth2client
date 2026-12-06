@@ -20,7 +20,7 @@ repos:
         name: "🔒 Security · GitLeaks · Detect hardcoded secrets"
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: 39d9ac5938dadb73df0564a45f163e25ff9fa6e2 # frozen: v0.16.1
+    rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10 # frozen: v0.17.6
     hooks:
       - id: ruff-format
         name: "🐍 Python · Ruff · Code formatting"
@@ -30,14 +30,14 @@ repos:
           - --fix
 
   - repo: https://github.com/abravalheri/validate-pyproject
-    rev: 4b2e70d08cb2ccd26d1fba73588de41c7a5d50b7 # frozen: v0.25
+    rev: 82d21874c3242e4dc27bb47641c996902ef64eef # frozen: v0.27
     hooks:
       - id: validate-pyproject
         name: "🐍 Python · Validate pyproject.toml"
         additional_dependencies: ["validate-pyproject-schema-store[all]"]
 
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: 41e691678310dfd3833f7ab4e180ddb014310356 # frozen: v2.3.0
+    rev: ad26ebfa797fcb9b8f83275937c1c1d6e126719c # frozen: v2.4.1
     hooks:
       - id: mypy
         name: "🐍 Python · mypy · Check static types"
@@ -59,14 +59,14 @@ repos:
           - yarl
 
   - repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: 6b63472e72e1a91ed8a2f6d483790dfb644fa1d3 # frozen: 0.37.4
+    rev: 5cd68003238a7d47422b94d96a5fa492667cc92c # frozen: 0.40.0
     hooks:
       - id: check-github-workflows
         name: "🐙 Github-Actions · Validate gh workflow files"
         args: ["--verbose"]
 
   - repo: https://github.com/rvben/rumdl-pre-commit
-    rev: b28bdfeabf9f8b43c4a0f286bd5fdb5162fdb789 # frozen: v0.2.47
+    rev: 10e90d8bc9f1e08f45b243a79d7340e6d8df4020 # frozen: v0.3.11
     hooks:
       - id: rumdl # Lint only; add args [--fix] to auto-fix
         name: "📝 Markdown · Format markdown"
@@ -74,7 +74,7 @@ repos:
           - --fix
 
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: 745eface02aef23e168a8afb6b5737818efbea95 # frozen: v0.11.0.1
+    rev: a6564f5d57444e123433a5c9af733e3975c77229 # frozen: v0.11.0.1-1
     hooks:
       - id: shellcheck
         name: "🐚 Shell · shellcheck · Lint shell scripts"
@@ -86,14 +86,12 @@ repos:
         name: "🐚 Shell · bashate · Check shell script code style"
         args: [--max-line-length, "120"]
 
-  - repo: https://github.com/jvllmr/pre-commit-prettier
-    rev: 17dfa8703c8f518a3d797a8dfa115b9875926b36 # frozen: v3.9.6
+  - repo: https://github.com/biomejs/pre-commit
+    rev: 3ca35879979221bf1f403d65f2243655a4da388f # frozen: v2.6.10
     hooks:
-      - id: prettier
-        name: "✨ Misc · prettier · Format misc web files"
-        types_or: [yaml, html, scss]
-        additional_dependencies:
-          - prettier@3.7.4
+      - id: biome-format
+        name: "✨ Misc · biome · Format yaml files"
+        types_or: [yaml]
 
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # frozen: v6.0.0
@@ -122,7 +120,7 @@ repos:
         args: ["--maxkb=5000"]
 
   - repo: https://github.com/commitizen-tools/commitizen
-    rev: 93c7b51d860138c34a0613756c0151209b88d56f # frozen: v4.17.0
+    rev: fb3d172721d67324b2b85cce07abe9caa3cea492 # frozen: v4.20.1
     hooks:
       - id: commitizen
         name: "🌳 git · Validate commit message"
