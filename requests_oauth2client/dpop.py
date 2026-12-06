@@ -100,8 +100,8 @@ class DPoPToken(BearerToken):  # type: ignore[override]
 
     """
 
-    TOKEN_TYPE = AccessTokenTypes.DPOP.value
-    AUTHORIZATION_SCHEME = AccessTokenTypes.DPOP.value
+    TOKEN_TYPE = AccessTokenTypes.DPOP
+    AUTHORIZATION_SCHEME = AccessTokenTypes.DPOP
     DPOP_HEADER: ClassVar[str] = "DPoP"
 
     dpop_key: DPoPKey = field(kw_only=True)
@@ -151,12 +151,12 @@ class DPoPToken(BearerToken):  # type: ignore[override]
         return response
 
     @override
-    def __call__(self, request: requests.PreparedRequest) -> requests.PreparedRequest:
+    def __call__(self, r: requests.PreparedRequest) -> requests.PreparedRequest:
         """Add a DPoP proof in each request."""
-        request = super().__call__(request)
-        add_dpop_proof(request, dpop_key=self.dpop_key, access_token=self.access_token, header_name=self.DPOP_HEADER)
-        request.register_hook("response", self._response_hook)  # type: ignore[no-untyped-call]
-        return request
+        r = super().__call__(r)
+        add_dpop_proof(r, dpop_key=self.dpop_key, access_token=self.access_token, header_name=self.DPOP_HEADER)
+        r.register_hook("response", self._response_hook)  # type: ignore[no-untyped-call]
+        return r
 
     @override
     def as_dict(self, with_expires_in: bool = True) -> dict[str, Any]:
@@ -221,8 +221,8 @@ class DPoPKey:
     iat_generator: Callable[[], int] = field(on_setattr=setters.frozen, repr=False, eq=False)
     jwt_typ: str = field(on_setattr=setters.frozen, repr=False)
     dpop_token_class: type[DPoPToken] = field(on_setattr=setters.frozen, repr=False)
-    as_nonce: str | None
-    rs_nonce: str | None
+    as_nonce: str | None = field(repr=False)
+    rs_nonce: str | None = field(repr=False)
     lifetime: int | None
 
     def __init__(
