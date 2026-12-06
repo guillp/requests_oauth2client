@@ -350,8 +350,8 @@ class BearerToken(TokenResponse, requests.auth.AuthBase):
                 the expected `azr.issuer`.
             MismatchingIdTokenAcr: if the `acr` claim from the ID Token does not match
                 on of the expected `azr.acr_values`.
-            MismatchingIdTokenAudience: if the `aud` claim from the ID Token does not match
-                the expected `client.client_id`.
+            MismatchingIdTokenAudience: if the `aud` claim from the ID Token does not contain
+                the expected `client.client_id` (or is missing).
             MismatchingIdTokenAzp: if the `azp` claim from the ID Token does not match
                 the expected `client.client_id`.
             MismatchingIdTokenNonce: if the `nonce` claim from the ID Token does not match
@@ -431,7 +431,13 @@ with kid='{id_token.kid}' in the Authorization Server JWKS."""
         if azr.issuer and id_token.issuer != azr.issuer:
             raise MismatchingIdTokenIssuer(id_token.issuer, azr.issuer, self, id_token)
 
-        if id_token.audiences and client.client_id not in id_token.audiences:
+        if not id_token.audiences:
+            msg = (
+                "ID Token does not contain an `aud` (audience) claim. "
+                "As per OIDC Core 3.1.3.7, the `aud` claim is required and must contain the client_id."
+            )
+            raise InvalidIdToken(msg, id_token, self)
+        if client.client_id not in id_token.audiences:
             raise MismatchingIdTokenAudience(id_token.audiences, client.client_id, self, id_token)
 
         if id_token.authorized_party is not None and id_token.authorized_party != client.client_id:
