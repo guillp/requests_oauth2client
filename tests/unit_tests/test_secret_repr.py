@@ -56,7 +56,7 @@ def test_private_key_jwt_repr_does_not_leak_private_key() -> None:
     private_jwk = Jwk.generate(alg="ES256", kid="my_kid")
     auth_method = PrivateKeyJwt("client_id", private_jwk, aud="https://as.local")
     repr_ = repr(auth_method)
-    assert private_jwk.get("d") not in repr_
+    assert private_jwk.get("d") not in repr_  # type: ignore[operator]
     assert "ec-x" not in repr_
 
 
