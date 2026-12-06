@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any, ClassVar
 
 import jwskate
 import requests
+import requests.auth
 from attrs import asdict, frozen
 from binapy import BinaPy
 from typing_extensions import Self
@@ -250,9 +251,9 @@ class BearerToken(TokenResponse, requests.auth.AuthBase):
 
     """
 
-    TOKEN_TYPE: ClassVar[str] = AccessTokenTypes.BEARER.value
+    TOKEN_TYPE: ClassVar[str] = AccessTokenTypes.BEARER
     AUTHORIZATION_HEADER: ClassVar[str] = "Authorization"
-    AUTHORIZATION_SCHEME: ClassVar[str] = AccessTokenTypes.BEARER.value
+    AUTHORIZATION_SCHEME: ClassVar[str] = AccessTokenTypes.BEARER
 
     access_token: str
     expires_at: datetime | None
@@ -550,7 +551,7 @@ be a maximum of {azr.max_age} sec ago.
         """
         return self.kwargs.get(key) or super().__getattribute__(key)
 
-    def __call__(self, request: requests.PreparedRequest) -> requests.PreparedRequest:
+    def __call__(self, r: requests.PreparedRequest) -> requests.PreparedRequest:
         """Implement the usage of Bearer Tokens in requests.
 
         This will add a properly formatted `Authorization: Bearer <token>` header in the request.
@@ -560,7 +561,7 @@ be a maximum of {azr.max_age} sec ago.
         token is expired.
 
         Args:
-            request: the request
+            r: the request
 
         Returns:
             the same request with an Access Token added in `Authorization` Header
@@ -570,11 +571,11 @@ be a maximum of {azr.max_age} sec ago.
 
         """
         if self.access_token is None:
-            return request  # pragma: no cover
+            return r  # pragma: no cover
         if self.is_expired():
             raise ExpiredAccessToken(self)
-        request.headers[self.AUTHORIZATION_HEADER] = self.authorization_header()
-        return request
+        r.headers[self.AUTHORIZATION_HEADER] = self.authorization_header()
+        return r
 
     @cached_property
     def access_token_jwt(self) -> jwskate.SignedJwt:

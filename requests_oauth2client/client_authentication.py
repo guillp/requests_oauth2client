@@ -15,6 +15,7 @@ from urllib.parse import parse_qs
 from uuid import uuid4
 
 import requests
+import requests.auth
 from attrs import frozen
 from binapy import BinaPy
 from jwskate import Jwk, Jwt, SignatureAlgs, SymmetricJwk, to_jwk
@@ -44,7 +45,7 @@ class BaseClientAuthenticationMethod(requests.auth.AuthBase):
 
     client_id: str
 
-    def __call__(self, request: requests.PreparedRequest) -> requests.PreparedRequest:
+    def __call__(self, r: requests.PreparedRequest) -> requests.PreparedRequest:
         """Check that the request is suitable for Client Authentication.
 
         It checks:
@@ -53,7 +54,7 @@ class BaseClientAuthenticationMethod(requests.auth.AuthBase):
         * that the Content-Type is "application/x-www-form-urlencoded" or None
 
         Args:
-            request: a [requests.PreparedRequest][]
+            r: a [requests.PreparedRequest][]
 
         Returns:
             a [requests.PreparedRequest][], unmodified
@@ -62,12 +63,12 @@ class BaseClientAuthenticationMethod(requests.auth.AuthBase):
             RuntimeError: if the request is not suitable for OAuth 2.0 Client Authentication
 
         """
-        if request.method != "POST" or request.headers.get("Content-Type") not in (
+        if r.method != "POST" or r.headers.get("Content-Type") not in (
             "application/x-www-form-urlencoded",
             None,
         ):
-            raise InvalidRequestForClientAuthentication(request)
-        return request
+            raise InvalidRequestForClientAuthentication(r)
+        return r
 
 
 @frozen(init=False)
@@ -99,23 +100,23 @@ class ClientSecretBasic(BaseClientAuthenticationMethod):
             client_secret=client_secret,
         )
 
-    def __call__(self, request: requests.PreparedRequest) -> requests.PreparedRequest:
+    def __call__(self, r: requests.PreparedRequest) -> requests.PreparedRequest:
         """Add the appropriate `Authorization` header in each request.
 
         The Authorization header is formatted as such:
         `Authorization: Basic BASE64('<client_id:client_secret>')`
 
         Args:
-            request: the request
+            r: the request
 
         Returns:
             a [requests.PreparedRequest][] with the added Authorization header.
 
         """
-        request = super().__call__(request)
+        r = super().__call__(r)
         b64encoded_credentials = BinaPy(f"{self.client_id}:{self.client_secret}").to("b64").ascii()
-        request.headers["Authorization"] = f"Basic {b64encoded_credentials}"
-        return request
+        r.headers["Authorization"] = f"Basic {b64encoded_credentials}"
+        return r
 
 
 @frozen(init=False)
@@ -147,26 +148,26 @@ class ClientSecretPost(BaseClientAuthenticationMethod):
             client_secret=client_secret,
         )
 
-    def __call__(self, request: requests.PreparedRequest) -> requests.PreparedRequest:
+    def __call__(self, r: requests.PreparedRequest) -> requests.PreparedRequest:
         """Add the `client_id` and `client_secret` parameters in the request body.
 
         Args:
-            request: a [requests.PreparedRequest][].
+            r: a [requests.PreparedRequest][].
 
         Returns:
             a [requests.PreparedRequest][] with the added client credentials fields.
 
         """
-        request = super().__call__(request)
+        r = super().__call__(r)
         params = (
-            parse_qs(request.body, strict_parsing=True, keep_blank_values=True)  # type: ignore[type-var]
-            if isinstance(request.body, (str, bytes))
+            parse_qs(r.body, strict_parsing=True, keep_blank_values=True)  # type: ignore[type-var]
+            if isinstance(r.body, (str, bytes))
             else {}
         )
         params["client_id"] = [self.client_id]
         params["client_secret"] = [self.client_secret]
-        request.prepare_body(params, files=None)
-        return request
+        r.prepare_body(params, files=None)
+        return r
 
 
 @frozen
@@ -191,31 +192,31 @@ class BaseClientAssertionAuthenticationMethod(BaseClientAuthenticationMethod):
         """
         raise NotImplementedError
 
-    def __call__(self, request: requests.PreparedRequest) -> requests.PreparedRequest:
+    def __call__(self, r: requests.PreparedRequest) -> requests.PreparedRequest:
         """Add a `client_assertion` field in the request body.
 
         Args:
-            request: a [requests.PreparedRequest][].
+            r: a [requests.PreparedRequest][].
 
         Returns:
             a [requests.PreparedRequest][] with the added `client_assertion` field.
 
         """
-        request = super().__call__(request)
-        audience = self.aud or request.url
+        r = super().__call__(r)
+        audience = self.aud or r.url
         if audience is None:
-            raise InvalidRequestForClientAuthentication(request)  # pragma: no cover
+            raise InvalidRequestForClientAuthentication(r)  # pragma: no cover
         params = (
-            parse_qs(request.body, strict_parsing=True, keep_blank_values=True)  # type: ignore[type-var]
-            if request.body
+            parse_qs(r.body, strict_parsing=True, keep_blank_values=True)  # type: ignore[type-var]
+            if r.body
             else {}
         )
         client_assertion = self.client_assertion(audience)
         params["client_id"] = [self.client_id]
         params["client_assertion"] = [client_assertion]
         params["client_assertion_type"] = ["urn:ietf:params:oauth:client-assertion-type:jwt-bearer"]
-        request.prepare_body(params, files=None)
-        return request
+        r.prepare_body(params, files=None)
+        return r
 
 
 @frozen(init=False)
@@ -445,25 +446,25 @@ class PublicApp(BaseClientAuthenticationMethod):
 
     """
 
-    def __call__(self, request: requests.PreparedRequest) -> requests.PreparedRequest:
+    def __call__(self, r: requests.PreparedRequest) -> requests.PreparedRequest:
         """Add the `client_id` field in the request body.
 
         Args:
-            request: a request.
+            r: a request.
 
         Returns:
             the request with the added `client_id` form field.
 
         """
-        request = super().__call__(request)
+        r = super().__call__(r)
         params = (
-            parse_qs(request.body, strict_parsing=True, keep_blank_values=True)  # type: ignore[type-var]
-            if request.body
+            parse_qs(r.body, strict_parsing=True, keep_blank_values=True)  # type: ignore[type-var]
+            if r.body
             else {}
         )
         params["client_id"] = [self.client_id]
-        request.prepare_body(params, files=None)
-        return request
+        r.prepare_body(params, files=None)
+        return r
 
 
 class UnsupportedClientCredentials(TypeError, ValueError):
