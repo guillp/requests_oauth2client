@@ -49,7 +49,13 @@ def client_secret_basic_auth_validator(req: _RequestObjectProxy, *, client_id: s
 
 
 def client_secret_jwt_auth_validator(
-    req: _RequestObjectProxy, *, client_id: str, client_secret: str, endpoint: str, validity_window: int = 60
+    req: _RequestObjectProxy,
+    *,
+    client_id: str,
+    client_secret: str,
+    endpoint: str,
+    audience: str | None = None,
+    validity_window: int = 60,
 ) -> None:
     params = parse_url_encoded(req.text)
     assert params.get("client_id") == client_id
@@ -64,7 +70,7 @@ def client_secret_jwt_auth_validator(
     assert claims["iat"] == now, "unexpected iat"
     assert claims["exp"] == now + validity_window, "unexpected exp"
     assert claims["iss"] == client_id
-    assert claims["aud"] == endpoint
+    assert claims["aud"] == (audience or endpoint)
     assert "jti" in claims
     assert claims["sub"] == client_id
     assert jwt.typ == "client-authentication+jwt"
