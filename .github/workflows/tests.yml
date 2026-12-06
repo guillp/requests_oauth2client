@@ -55,10 +55,10 @@ jobs:
           python-version: "3.14"
 
       - name: Ruff lint
-        run: uv tool run ruff@0.16.1 check .
+        run: uv tool run ruff@0.17.6 check .
 
       - name: Ruff format
-        run: uv tool run ruff@0.16.1 format --check .
+        run: uv tool run ruff@0.17.6 format --check .
 
       - name: mypy
         run: uv run --frozen --group dev --group test mypy .
