@@ -16,6 +16,10 @@ on:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -33,12 +37,54 @@ jobs:
       - name: Test with Python ${{ matrix.python-versions }}
         run: uv run --frozen --group test pytest --cov=requests_oauth2client --cov-append --cov-report=xml --cov-report term-missing
 
-      - name: Build documentation
-        run: uv run --group doc mkdocs build --strict
-
-      - uses: codecov/codecov-action@v7
+      - uses: codecov/codecov-action@v5
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: true
           files: coverage.xml
           verbose: true
+
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          python-version: "3.14"
+
+      - name: Ruff lint
+        run: uv tool run ruff@0.16.1 check .
+
+      - name: Ruff format
+        run: uv tool run ruff@0.16.1 format --check .
+
+      - name: mypy
+        run: uv run --frozen --group dev --group test mypy .
+
+  audit:
+    # Dependency vulnerability scanning. Non-blocking for now, since the lock
+    # currently includes untriaged advisories in dev/doc tooling.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+
+      - name: Audit dependencies for known vulnerabilities
+        run: uv audit
+
+  docs:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          python-version: "3.14"
+
+      - name: Build documentation
+        run: uv run --group doc mkdocs build --strict
