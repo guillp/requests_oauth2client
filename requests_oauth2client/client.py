@@ -260,7 +260,7 @@ class OAuth2Client:
 
     """
 
-    auth: requests.auth.AuthBase
+    auth: requests.auth.AuthBase = field(repr=False)
     token_endpoint: str = field()
     revocation_endpoint: str | None = field()
     introspection_endpoint: str | None = field()
@@ -275,7 +275,7 @@ class OAuth2Client:
     issuer: str | None = field()
     id_token_signed_response_alg: str | None
     id_token_encrypted_response_alg: str | None
-    id_token_decryption_key: Jwk | None
+    id_token_decryption_key: Jwk | None = field(repr=False)
     code_challenge_method: str | None
     authorization_response_iss_parameter_supported: bool
     session: requests.Session

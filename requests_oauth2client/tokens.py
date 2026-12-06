@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any, ClassVar
 
 import jwskate
 import requests
-from attrs import asdict, frozen
+from attrs import asdict, field, frozen
 from binapy import BinaPy
 from typing_extensions import Self
 
@@ -254,12 +254,12 @@ class BearerToken(TokenResponse, requests.auth.AuthBase):
     AUTHORIZATION_HEADER: ClassVar[str] = "Authorization"
     AUTHORIZATION_SCHEME: ClassVar[str] = AccessTokenTypes.BEARER.value
 
-    access_token: str
+    access_token: str = field(repr=False)
     expires_at: datetime | None
     scope: str | None
-    refresh_token: str | None
+    refresh_token: str | None = field(repr=False)
     token_type: str
-    id_token: IdToken | jwskate.JweCompact | None
+    id_token: IdToken | jwskate.JweCompact | None = field(repr=False)
     kwargs: dict[str, Any]
 
     @accepts_expires_in
@@ -572,7 +572,11 @@ be a maximum of {azr.max_age} sec ago.
         if self.access_token is None:
             return request  # pragma: no cover
         if self.is_expired():
-            raise ExpiredAccessToken(self)
+            msg = (
+                "This access token is expired. Obtain a new access token from the Token Endpoint, "
+                "possibly using the refresh_token grant."
+            )
+            raise ExpiredAccessToken(msg)
         request.headers[self.AUTHORIZATION_HEADER] = self.authorization_header()
         return request
 
