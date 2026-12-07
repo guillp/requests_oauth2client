@@ -350,3 +350,29 @@ def test_cookies_and_headers(target_api: str) -> None:
 
     api_without_useragent = ApiClient(target_api, user_agent=None)
     assert "User-Agent" not in api_without_useragent.session.headers
+
+
+@pytest.mark.parametrize("sub_api_syntax", ["item", "attribute"])
+def test_sub_client_keeps_auth(
+    requests_mock: RequestsMocker,
+    target_api: str,
+    access_token: str,
+    bearer_auth_validator: RequestValidatorType,
+    sub_api_syntax: str,
+) -> None:
+    """Sub-clients obtained with the `[]` or attribute syntax must keep the parent `auth`.
+
+    Regression test: sub-clients used to be created without the parent `auth` handler,
+    so requests made through them were sent unauthenticated.
+
+    """
+    api = ApiClient(target_api, auth=BearerToken(access_token))
+    sub_api = api["resource"] if sub_api_syntax == "item" else api.resource
+
+    target_uri = join_url(target_api, "resource")
+    requests_mock.get(target_uri)
+    assert sub_api.get().ok
+
+    assert requests_mock.last_request is not None
+    assert requests_mock.last_request.url == target_uri
+    bearer_auth_validator(requests_mock.last_request, access_token=access_token)
