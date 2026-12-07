@@ -10,10 +10,10 @@ from urllib.parse import urljoin
 import requests
 from attrs import frozen
 
+from requests_oauth2client.client import InvalidDiscoveryDocument
 from requests_oauth2client.discovery import WellKnownDocument, well_known_uri
 from requests_oauth2client.exceptions import (
     FailedDiscoveryError,
-    InvalidDiscoveryDocument,
     MismatchingAuthorizationServerIdentifier,
     MismatchingResourceIdentifier,
 )
@@ -376,7 +376,7 @@ class ApiClient:
         """
         if "resource" not in document or not isinstance(document["resource"], str):
             msg = "missing `resource` key in document"
-            raise InvalidDiscoveryDocument(msg, metadata=document, url=document_url)
+            raise InvalidDiscoveryDocument(msg, document, url=document_url)
 
         if document["resource"] != resource:
             raise MismatchingResourceIdentifier(expected=resource, metadata=document, url=document_url)
@@ -388,7 +388,7 @@ class ApiClient:
             msg = "invalid `resource` identifier in document."
             raise InvalidDiscoveryDocument(
                 msg,
-                metadata=document,
+                document,
                 url=document_url,
             ) from exc
 
@@ -457,7 +457,7 @@ class ApiClient:
             msg = "Invalid document: must be a JSON object"
             raise InvalidDiscoveryDocument(
                 msg,
-                metadata=metadata,
+                metadata if isinstance(metadata, dict) else {},
                 url=document_url,
             )
 

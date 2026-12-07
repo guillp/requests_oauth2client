@@ -8,6 +8,7 @@ from requests_oauth2client import (
     InvalidProtectedResourceMetadata,
     fetch_protected_resource_metadata,
     oauth2_discovery_document_url,
+    oauth2_protected_resource_metadata_url,
     oidc_discovery_document_url,
     protected_resource_metadata_document_url,
     well_known_uri,
@@ -81,6 +82,17 @@ def test_protected_resource_metadata_url() -> None:
     assert (
         protected_resource_metadata_document_url("https://resource.example.com/resource1/")
         == "https://resource.example.com/.well-known/oauth-protected-resource/resource1/"
+    )
+
+
+def test_oauth2_protected_resource_metadata_url() -> None:
+    assert (
+        oauth2_protected_resource_metadata_url("https://resource.example.com")
+        == "https://resource.example.com/.well-known/oauth-protected-resource"
+    )
+    assert (
+        oauth2_protected_resource_metadata_url("https://resource.example.com/resource1")
+        == "https://resource.example.com/.well-known/resource1/oauth-protected-resource"
     )
 
 

@@ -284,10 +284,6 @@ class FailedDiscoveryError(Exception):
         self.metadata = metadata
 
 
-class InvalidDiscoveryDocument(FailedDiscoveryError):
-    """Raised when the discovery document is invalid."""
-
-
 class MismatchingResourceIdentifier(FailedDiscoveryError):
     """Raised when the resource in the discovery document does not match the expected value."""
 
