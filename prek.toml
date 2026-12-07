@@ -1,0 +1,216 @@
+# Configuration file for `prek`, a git hook framework written in Rust.
+# See https://prek.j178.dev for more information.
+#:schema https://www.schemastore.org/prek.json
+
+exclude = '''
+(?x)^(
+    .*\{\{.*\}\}.*|     # Exclude any files with cookiecutter variables
+    docs/site/.*|       # Exclude mkdocs compiled files
+    \.history/.*|       # Exclude history files
+    .*cache.*/.*|       # Exclude cache directories
+    .*venv.*/.*|        # Exclude virtual environment directories
+)$
+'''
+fail_fast = false
+default_language_version = { python = "python3.12" }
+default_install_hook_types = [
+  "pre-commit",
+  "commit-msg"
+  ]
+
+[[repos]]
+repo = "https://github.com/gitleaks/gitleaks"
+rev = "83d9cd684c87d95d656c1458ef04895a7f1cbd8e"
+hooks = [
+  {
+    id = "gitleaks",
+    name = "🔒 Security · GitLeaks · Detect hardcoded secrets"
+  }
+]
+
+[[repos]]
+repo = "https://github.com/astral-sh/ruff-pre-commit"
+rev = "9026c9127e153371d7a78dfcb0c45ae2046a3d10"
+hooks = [
+  {
+    id = "ruff-format",
+    name = "🐍 Python · Ruff · Code formatting"
+  },
+  {
+    id = "ruff-check",
+    name = "🐍 Python · Ruff · Linting",
+    args = ["--fix"]
+  }
+]
+
+[[repos]]
+repo = "https://github.com/abravalheri/validate-pyproject"
+rev = "82d21874c3242e4dc27bb47641c996902ef64eef"
+hooks = [
+  {
+    id = "validate-pyproject",
+    name = "🐍 Python · Validate pyproject.toml",
+    additional_dependencies = ["validate-pyproject-schema-store[all]"]
+  }
+]
+
+[[repos]]
+repo = "https://github.com/pre-commit/mirrors-mypy"
+rev = "ad26ebfa797fcb9b8f83275937c1c1d6e126719c"
+hooks = [
+  {
+    id = "mypy",
+    name = "🐍 Python · mypy · Check static types",
+    args = [
+      "--strict",
+      "--show-error-codes",
+      "--show-error-context",
+      "--show-column-numbers"
+    ],
+    additional_dependencies = [
+      "attrs",
+      "flask",
+      "jwskate",
+      "pytest_examples",
+      "pytest-freezer",
+      "pytest-mock",
+      "pytest-mypy",
+      "requests_mock",
+      "types-requests",
+      "yarl"
+    ]
+  }
+]
+
+[[repos]]
+repo = "https://github.com/python-jsonschema/check-jsonschema"
+rev = "5cd68003238a7d47422b94d96a5fa492667cc92c"
+hooks = [
+  {
+    id = "check-github-workflows",
+    name = "🐙 Github-Actions · Validate gh workflow files",
+    args = ["--verbose"]
+  }
+]
+
+[[repos]]
+repo = "https://github.com/rvben/rumdl-pre-commit"
+rev = "10e90d8bc9f1e08f45b243a79d7340e6d8df4020"
+hooks = [
+  {
+    id = "rumdl",
+    name = "📝 Markdown · Format markdown",
+    args = ["--fix"]
+  }
+]
+
+[[repos]]
+repo = "https://github.com/shellcheck-py/shellcheck-py"
+rev = "a6564f5d57444e123433a5c9af733e3975c77229"
+hooks = [
+  {
+    id = "shellcheck",
+    name = "🐚 Shell · shellcheck · Lint shell scripts"
+  }
+]
+
+[[repos]]
+repo = "https://github.com/openstack/bashate"
+rev = "fbd7c2534c2701351c603ff700ddf08202430a31"
+hooks = [
+  {
+    id = "bashate",
+    name = "🐚 Shell · bashate · Check shell script code style",
+    args = [
+      "--max-line-length",
+      "120"
+    ]
+  }
+]
+
+[[repos]]
+repo = "https://github.com/biomejs/pre-commit"
+rev = "3ca35879979221bf1f403d65f2243655a4da388f"
+hooks = [
+  {
+    id = "biome-format",
+    name = "✨ Misc · biome · Format yaml files",
+    types_or = ["yaml"]
+  }
+]
+
+[[repos]]
+repo = "https://github.com/pre-commit/pre-commit-hooks"
+rev = "3e8a8703264a2f4a69428a0aa4dcb512790b2c8c"
+hooks = [
+  {
+    id = "check-executables-have-shebangs",
+    name = "📁 filesystem/⚙️ exec · Verify shebang presence"
+  },
+  {
+    id = "check-shebang-scripts-are-executable",
+    name = "📁 filesystem/⚙️ exec · Verify script permissions"
+  },
+  {
+    id = "check-case-conflict",
+    name = "📁 filesystem/📝 names · Check case sensitivity"
+  },
+  {
+    id = "check-illegal-windows-names",
+    name = "📁 filesystem/📝 names · Validate Windows filenames"
+  },
+  {
+    id = "check-symlinks",
+    name = "📁 filesystem/🔗 symlink · Check symlink validity"
+  },
+  {
+    id = "destroyed-symlinks",
+    name = "📁 filesystem/🔗 symlink · Detect broken symlinks"
+  },
+  {
+    id = "check-merge-conflict",
+    name = "🌳 git · Detect conflict markers"
+  },
+  {
+    id = "forbid-new-submodules",
+    name = "🌳 git · Prevent submodule creation"
+  },
+  {
+    id = "no-commit-to-branch",
+    name = "🌳 git · Protect main branches",
+    args = [
+      "--branch",
+      "main",
+      "--branch",
+      "master"
+    ]
+  },
+  {
+    id = "check-added-large-files",
+    name = "🌳 git · Block large file commits",
+    args = ["--maxkb=5000"]
+  }
+]
+
+[[repos]]
+repo = "https://github.com/commitizen-tools/commitizen"
+rev = "fb3d172721d67324b2b85cce07abe9caa3cea492"
+hooks = [
+  {
+    id = "commitizen",
+    name = "🌳 git · Validate commit message",
+    stages = ["commit-msg"],
+    additional_dependencies = ["cz-conventional-gitmoji"]
+  }
+]
+
+[[repos]]
+repo = "https://github.com/codespell-project/codespell"
+rev = "57b21406f092110c18776e39b0bda50d37c945c8"
+hooks = [
+  {
+    id = "codespell",
+    name = "💎 QA · codespell · Check for common typos",
+    additional_dependencies = ["tomli"]
+  }
+]
