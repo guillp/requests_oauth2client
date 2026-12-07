@@ -557,6 +557,7 @@ class ApiClient:
         new_base_uri = self.to_absolute_url(item)
         return ApiClient(
             new_base_uri,
+            auth=self.auth,
             session=self.session,
             none_fields=self.none_fields,
             bool_fields=self.bool_fields,

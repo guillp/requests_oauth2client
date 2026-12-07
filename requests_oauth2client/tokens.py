@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any, ClassVar
 
 import jwskate
 import requests
+import requests.auth
 from attrs import asdict, field, frozen
 from binapy import BinaPy
 from typing_extensions import Self
@@ -250,9 +251,9 @@ class BearerToken(TokenResponse, requests.auth.AuthBase):
 
     """
 
-    TOKEN_TYPE: ClassVar[str] = AccessTokenTypes.BEARER.value
+    TOKEN_TYPE: ClassVar[str] = AccessTokenTypes.BEARER
     AUTHORIZATION_HEADER: ClassVar[str] = "Authorization"
-    AUTHORIZATION_SCHEME: ClassVar[str] = AccessTokenTypes.BEARER.value
+    AUTHORIZATION_SCHEME: ClassVar[str] = AccessTokenTypes.BEARER
 
     access_token: str = field(repr=False)
     expires_at: datetime | None
@@ -350,8 +351,8 @@ class BearerToken(TokenResponse, requests.auth.AuthBase):
                 the expected `azr.issuer`.
             MismatchingIdTokenAcr: if the `acr` claim from the ID Token does not match
                 on of the expected `azr.acr_values`.
-            MismatchingIdTokenAudience: if the `aud` claim from the ID Token does not match
-                the expected `client.client_id`.
+            MismatchingIdTokenAudience: if the `aud` claim from the ID Token does not contain
+                the expected `client.client_id` (or is missing).
             MismatchingIdTokenAzp: if the `azp` claim from the ID Token does not match
                 the expected `client.client_id`.
             MismatchingIdTokenNonce: if the `nonce` claim from the ID Token does not match
@@ -431,7 +432,13 @@ with kid='{id_token.kid}' in the Authorization Server JWKS."""
         if azr.issuer and id_token.issuer != azr.issuer:
             raise MismatchingIdTokenIssuer(id_token.issuer, azr.issuer, self, id_token)
 
-        if id_token.audiences and client.client_id not in id_token.audiences:
+        if not id_token.audiences:
+            msg = (
+                "ID Token does not contain an `aud` (audience) claim. "
+                "As per OIDC Core 3.1.3.7, the `aud` claim is required and must contain the client_id."
+            )
+            raise InvalidIdToken(msg, id_token, self)
+        if client.client_id not in id_token.audiences:
             raise MismatchingIdTokenAudience(id_token.audiences, client.client_id, self, id_token)
 
         if id_token.authorized_party is not None and id_token.authorized_party != client.client_id:
@@ -550,7 +557,7 @@ be a maximum of {azr.max_age} sec ago.
         """
         return self.kwargs.get(key) or super().__getattribute__(key)
 
-    def __call__(self, request: requests.PreparedRequest) -> requests.PreparedRequest:
+    def __call__(self, r: requests.PreparedRequest) -> requests.PreparedRequest:
         """Implement the usage of Bearer Tokens in requests.
 
         This will add a properly formatted `Authorization: Bearer <token>` header in the request.
@@ -560,7 +567,7 @@ be a maximum of {azr.max_age} sec ago.
         token is expired.
 
         Args:
-            request: the request
+            r: the request
 
         Returns:
             the same request with an Access Token added in `Authorization` Header
@@ -570,15 +577,15 @@ be a maximum of {azr.max_age} sec ago.
 
         """
         if self.access_token is None:
-            return request  # pragma: no cover
+            return r  # pragma: no cover
         if self.is_expired():
             msg = (
                 "This access token is expired. Obtain a new access token from the Token Endpoint, "
                 "possibly using the refresh_token grant."
             )
             raise ExpiredAccessToken(msg)
-        request.headers[self.AUTHORIZATION_HEADER] = self.authorization_header()
-        return request
+        r.headers[self.AUTHORIZATION_HEADER] = self.authorization_header()
+        return r
 
     @cached_property
     def access_token_jwt(self) -> jwskate.SignedJwt:
