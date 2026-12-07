@@ -53,7 +53,7 @@ from .tokens import BearerToken, IdToken, TokenResponse
 from .utils import InvalidUri, validate_endpoint_uri, validate_issuer_uri
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable
+    from collections.abc import Callable, Iterable, Mapping
     from types import TracebackType
 
     from mypy_extensions import DefaultNamedArg
@@ -163,9 +163,10 @@ class InvalidAcrValuesParam(InvalidParam):
 class InvalidDiscoveryDocument(ValueError):
     """Raised when handling an invalid Discovery Document."""
 
-    def __init__(self, message: str, discovery_document: dict[str, Any]) -> None:
+    def __init__(self, message: str, discovery_document: Mapping[str, Any], url: str | None = None) -> None:
         super().__init__(f"Invalid discovery document: {message}")
         self.discovery_document = discovery_document
+        self.url = url
 
 
 class MissingEndpointUri(AttributeError):
