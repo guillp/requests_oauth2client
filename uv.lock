@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.10"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -615,7 +615,7 @@ name = "exceptiongroup"
 version = "1.3.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "typing-extensions" },
+    { name = "typing-extensions", marker = "python_full_version < '3.13'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/50/79/66800aadf48771f6b62f7eb014e352e5d06856655206165d775e675a02c9/exceptiongroup-1.3.1.tar.gz", hash = "sha256:8b412432c6055b0b7d14c310000ae93352ed6754f70fa8f7c34141f91c4e3219", size = 30371, upload-time = "2025-11-21T23:01:54.787Z" }
 wheels = [
@@ -747,16 +747,16 @@ wheels = [
 
 [[package]]
 name = "jwskate"
-version = "0.12.2"
+version = "0.13.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "binapy" },
     { name = "cryptography" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f5/45/85a545c824439ba37aa61bed6c10ddf89dc51915d28b937931de8cca2eef/jwskate-0.12.2.tar.gz", hash = "sha256:7c38b036b633d689b31c89b358823dbc8c439e4c74596cb1fceb0dfe4cf9efce", size = 128629, upload-time = "2025-04-02T10:06:46.539Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e9/8a/ae9040897b1c712cf02a4f1a8fbc75764ffa11c6687bb46516103b7660a4/jwskate-0.13.0.tar.gz", hash = "sha256:9aeca2f0c50ce93419e412f228aa46dbbc70b7ca6d93725a20cd6807312bf264", size = 146750, upload-time = "2026-12-06T20:01:36.096Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/80/21/4252ccb378deb49f9e38635731b30d43aee03c2238d2fe0100011242af62/jwskate-0.12.2-py3-none-any.whl", hash = "sha256:fd10271bd651db8da7df256f7b5bcface84bf165a203b991ae05fb728f3d3aef", size = 88775, upload-time = "2025-04-02T10:06:45.021Z" },
+    { url = "https://files.pythonhosted.org/packages/4e/1b/dc054cf347fa0ab6f84a906239094fd0267872394ec41a0842d63c29b090/jwskate-0.13.0-py3-none-any.whl", hash = "sha256:ed2fc11fae43bf0579a150c21c5e7e2a83d2156004702c104b27037375dc0985", size = 91182, upload-time = "2026-12-06T20:01:34.768Z" },
 ]
 
 [[package]]
@@ -1923,7 +1923,7 @@ requires-dist = [
     { name = "attrs", specifier = ">=25.3.0" },
     { name = "backports-strenum", marker = "python_full_version < '3.11'", specifier = ">=1.3.1" },
     { name = "binapy", specifier = ">=0.8" },
-    { name = "jwskate", specifier = ">=0.12.2" },
+    { name = "jwskate", specifier = ">=0.13" },
     { name = "requests", specifier = ">=2.32.5" },
     { name = "typing-extensions", specifier = ">=4.15.0" },
     { name = "yarl", specifier = ">=1.22.0" },

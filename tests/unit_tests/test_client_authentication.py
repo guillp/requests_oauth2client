@@ -207,9 +207,8 @@ def test_init_auth(token_endpoint: str, client_id: str, client_secret: str, priv
     assert pkj_client.auth.client_id == client_id
     assert pkj_client.auth.private_jwk == private_jwk
 
-    with pytest.raises(ValueError, match="must have a Key Type") as exc:
+    with pytest.raises(InvalidJwk, match="must have a Key Type"):
         OAuth2Client(token_endpoint, (client_id, {"foo": "bar"}))
-    assert exc.type is InvalidJwk
 
     with pytest.raises(TypeError, match="not supported") as exc2:
         OAuth2Client(token_endpoint, (client_id, object()))  # type: ignore[arg-type]
