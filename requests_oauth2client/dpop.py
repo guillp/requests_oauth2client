@@ -239,7 +239,7 @@ class DPoPKey:
     ) -> None:
         try:
             private_key = jwskate.to_jwk(private_key).check(is_private=True, is_symmetric=False)
-        except ValueError as exc:
+        except (ValueError, jwskate.JwskateError) as exc:
             raise InvalidDPoPKey(private_key) from exc
 
         alg_name = jwskate.select_alg_class(private_key.SIGNATURE_ALGORITHMS, jwk_alg=private_key.alg, alg=alg).name
