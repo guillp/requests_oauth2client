@@ -180,6 +180,9 @@ def test_dpop_errors() -> None:
     with pytest.raises(InvalidDPoPKey, match="not an asymmetric private key"):
         DPoPKey(private_key=Jwk.generate(alg="HS256"))
 
+    with pytest.raises(InvalidDPoPKey):
+        DPoPKey(private_key={"foo": "bar"})
+
     with pytest.raises(InvalidDPoPAlg):
         OAuth2Client(
             token_endpoint="https://as.local/token",
