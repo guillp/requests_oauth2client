@@ -1,34 +1,38 @@
 # ![requests_oauth2client](docs/logo.png)
 
 `requests_oauth2client` is an OAuth 2.x client for Python, able to obtain,
-refresh and revoke tokens from any OAuth2.x/OIDC compliant Authorization Server.
+refresh and revoke tokens from any OAuth 2.x/OIDC compliant Authorization Server.
 It sits upon and extends the famous [requests][] HTTP client module.
 
 It can act as an [OAuth 2.0](https://tools.ietf.org/html/rfc6749) /
 [2.1](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1) client, to automatically get and renew Access Tokens,
-based on the
-[Client Credentials](https://www.ietf.org/archive/id/draft-ietf-oauth-v2-1-07.html#name-client-credentials),
-[Authorization Code](https://www.ietf.org/archive/id/draft-ietf-oauth-v2-1-07.html#name-authorization-code),
-[Refresh token](https://www.ietf.org/archive/id/draft-ietf-oauth-v2-1-07.html#name-refresh-token),
-[Token Exchange](https://www.rfc-editor.org/rfc/rfc8693.html),
-[JWT Bearer](https://www.rfc-editor.org/rfc/rfc7523.html#section-2.1),
-[Device Authorization](https://www.rfc-editor.org/rfc/rfc8628.html),
-[Resource Owner Password](https://www.rfc-editor.org/rfc/rfc6749#section-4.3) or
-[CIBA](https://openid.net/specs/openid-client-initiated-backchannel-authentication-core-1_0.html) grants.
+based on the following grants:
+
+- [Client Credentials](https://www.ietf.org/archive/id/draft-ietf-oauth-v2-1-07.html#name-client-credentials)
+- [Authorization Code](https://www.ietf.org/archive/id/draft-ietf-oauth-v2-1-07.html#name-authorization-code)
+- [Refresh Token](https://www.ietf.org/archive/id/draft-ietf-oauth-v2-1-07.html#name-refresh-token)
+- [Token Exchange](https://www.rfc-editor.org/rfc/rfc8693.html)
+- [JWT Bearer](https://www.rfc-editor.org/rfc/rfc7523.html#section-2.1)
+- [Device Authorization](https://www.rfc-editor.org/rfc/rfc8628.html)
+- [Resource Owner Password](https://www.rfc-editor.org/rfc/rfc6749#section-4.3)
+- [CIBA](https://openid.net/specs/openid-client-initiated-backchannel-authentication-core-1_0.html)
+  (Client-Initiated BackChannel Authentication)
 
 Additional grant types are easy to add if needed.
 
-It also supports [OpenID Connect 1.0](https://openid.net/specs/openid-connect-core-1_0.html),
-[PKCE](https://www.rfc-editor.org/rfc/rfc7636.html),
-[Client Assertions](https://www.rfc-editor.org/rfc/rfc7523.html#section-2.2),
-[Token Revocation](https://www.rfc-editor.org/rfc/rfc7009.html)
-and [Introspection](https://www.rfc-editor.org/rfc/rfc7662.html),
-[Resource Indicators](https://www.rfc-editor.org/rfc/rfc8707.html),
-[JWT-secured Authorization Requests](https://datatracker.ietf.org/doc/rfc9101/),
-[Pushed Authorization Requests](https://datatracker.ietf.org/doc/rfc9126/),
-[Authorization Server Issuer Identification](https://www.rfc-editor.org/rfc/rfc9207.html),
-[Demonstrating Proof of Possession](https://www.rfc-editor.org/rfc/rfc9449.html),
-as well as using custom params to any endpoint,
+It also supports:
+
+- [OpenID Connect 1.0](https://openid.net/specs/openid-connect-core-1_0.html)
+- [PKCE](https://www.rfc-editor.org/rfc/rfc7636.html)
+- [Client Assertions](https://www.rfc-editor.org/rfc/rfc7523.html#section-2.2)
+- [Token Revocation](https://www.rfc-editor.org/rfc/rfc7009.html) and [Introspection](https://www.rfc-editor.org/rfc/rfc7662.html)
+- [Resource Indicators](https://www.rfc-editor.org/rfc/rfc8707.html)
+- [JWT-secured Authorization Requests](https://datatracker.ietf.org/doc/rfc9101/) (JAR)
+- [Pushed Authorization Requests](https://datatracker.ietf.org/doc/rfc9126/) (PAR)
+- [Authorization Server Issuer Identification](https://www.rfc-editor.org/rfc/rfc9207.html)
+- [Demonstrating Proof of Possession](https://www.rfc-editor.org/rfc/rfc9449.html) (DPoP)
+
+as well as custom params to any endpoint,
 and other important features that are often overlooked or needlessly complex in other client libraries.
 
 And it also includes a [wrapper][apiclient] around [requests.Session][] that makes it super easy to use REST-style APIs,
@@ -46,6 +50,34 @@ Please note that despite the name, this library has no relationship with Google
 [![GitHub commits](https://badgen.net/github/commits/guillp/requests_oauth2client)](https://github.com/guillp/requests_oauth2client/commit/)
 [![GitHub latest commit](https://badgen.net/github/last-commit/guillp/requests_oauth2client)](https://github.com/guillp/requests_oauth2client/commit/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+
+## Contents
+
+- [Documentation](#documentation)
+- [Installation](#installation)
+- [Usage](#usage)
+  - [Calling APIs with Access Tokens](#calling-apis-with-access-tokens)
+  - [Using an OAuth2Client](#using-an-oauth2client)
+  - [Obtaining tokens](#obtaining-tokens)
+    - [Client Credentials grant](#client-credentials-grant)
+    - [Authorization Code Grant](#authorization-code-grant)
+    - [Refreshing tokens](#refreshing-tokens)
+    - [JWT Bearer grant](#jwt-bearer-grant)
+    - [Resource Owner Password grant](#resource-owner-password-grant)
+    - [Device Authorization Grant](#device-authorization-grant)
+    - [Client-Initiated BackChannel Authentication (CIBA)](#client-initiated-backchannel-authentication-ciba)
+    - [Token Exchange](#token-exchange)
+  - [Supported Client Authentication Methods](#supported-client-authentication-methods)
+  - [Token Revocation](#token-revocation)
+  - [Token Introspection](#token-introspection)
+  - [UserInfo Requests](#userinfo-requests)
+  - [Initializing an OAuth2Client from a discovery document](#initializing-an-oauth2client-from-a-discovery-document)
+  - [Using DPoP](#using-dpop)
+  - [Specialized API Client](#specialized-api-client)
+  - [Token and Authorization Requests serialization](#token-and-authorization-requests-serialization)
+  - [Flask integration](#flask-integration)
+  - [Error handling](#error-handling)
+  - [Vendor-Specific clients](#vendor-specific-clients)
 
 ## Documentation
 
@@ -89,6 +121,25 @@ resp = requests.get("https://my.protected.api/endpoint", auth=token)
 This authentication handler will add a `Authorization: Bearer <my_access_token>` header in the request,
 with your access token value, properly formatted according to
 [RFC6750](https://datatracker.ietf.org/doc/html/rfc6750#section-2.1).
+
+If you have an [OAuth2Client] and want the token to be automatically refreshed once it is expired,
+use [OAuth2AccessTokenAuth](https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.auth.OAuth2AccessTokenAuth) instead:
+
+```python
+import requests
+
+from requests_oauth2client import BearerToken, OAuth2AccessTokenAuth, OAuth2Client
+
+oauth2client = OAuth2Client(
+    token_endpoint="https://url.to.the/token_endpoint",
+    client_id="my_client_id",
+    client_secret="my_client_secret",
+)
+
+token = BearerToken("my_access_token", expires_in=3600, refresh_token="my_refresh_token")
+auth = OAuth2AccessTokenAuth(oauth2client, token)
+resp = requests.get("https://my.protected.api/endpoint", auth=auth)
+```
 
 ### Using an OAuth2Client
 
@@ -173,7 +224,7 @@ You can use a [BearerToken] instance anywhere you can use an access_token as str
 
 #### Using OAuth2Client as a requests Auth Handler
 
-Using [OAuth2Client] directly is useful for testing or debugging OAuth2.x flows,
+Using [OAuth2Client] directly is useful for testing or debugging OAuth 2.x flows,
 but it may not be suitable for actual applications where tokens must be obtained, used during their lifetime,
 then obtained again or refreshed once they are expired.
 `requests_oauth2client` contains several [requests][] compatible Auth Handlers (as subclasses of
@@ -300,7 +351,7 @@ with the request specific parameters, such as `scope`, `state`, `nonce` as param
 from requests_oauth2client import OAuth2Client
 
 client = OAuth2Client(
-    token_endpoint="https://url.to.the/token_endoint",
+    token_endpoint="https://url.to.the/token_endpoint",
     authorization_endpoint="https://url.to.the/authorization_endpoint",
     redirect_uri="https://url.to.my.application/redirect_uri",
     client_id="client_id",
@@ -353,7 +404,7 @@ response_uri = input("Please enter the full url and/or params obtained on the re
 az_response = az_request.validate_callback(response_uri)
 ```
 
-This `auth_response` is an [AuthorizationResponse] instance and contains everything that is needed
+This `az_response` is an [AuthorizationResponse] instance and contains everything that is needed
 for your application to complete the authentication and get its tokens from the AS.
 
 ##### Exchanging code for tokens
@@ -416,7 +467,62 @@ resp = api_client.post(data={...})
 [OAuth2AuthorizationCodeAuth](https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.auth.OAuth2AuthorizationCodeAuth)
 will take care of refreshing the token automatically once it is expired, using the refresh token, if available.
 
-#### Note on AuthorizationRequest
+#### Refreshing tokens
+
+To exchange a Refresh Token for a new Access Token, use the
+[.refresh_token()](https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.client.OAuth2Client.refresh_token)
+method, passing either the refresh token as a string, or the [BearerToken] that contains it:
+
+```python
+token = oauth2client.refresh_token(refresh_token="my_refresh_token")
+# or, using the BearerToken obtained previously:
+token = oauth2client.refresh_token(bearer_token)
+```
+
+Additional parameters such as `scope` can be passed as keyword arguments if required by your AS.
+Note that the auth handlers presented above (such as
+[OAuth2AuthorizationCodeAuth](https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.auth.OAuth2AuthorizationCodeAuth))
+already refresh tokens automatically once they are expired, so you only need this method for manual token management.
+
+#### JWT Bearer grant
+
+To send a token request using a JWT as authorization grant
+([RFC7523 section 2.1](https://www.rfc-editor.org/rfc/rfc7523.html#section-2.1)), use the
+[.jwt_bearer()](https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.client.OAuth2Client.jwt_bearer)
+method with the signed JWT as `assertion`:
+
+```python
+token = oauth2client.jwt_bearer(assertion="eyJhbGciOi...", scope="myscope")
+```
+
+The `assertion` may be a string or a `jwskate.Jwt` instance.
+Additional keyword parameters are passed to the Token Endpoint as usual.
+
+#### Resource Owner Password grant
+
+To use the Resource Owner Password Credentials grant, use the
+[.resource_owner_password()](https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.client.OAuth2Client.resource_owner_password)
+method:
+
+```python
+token = oauth2client.resource_owner_password(username="my_username", password="my_password", scope="myscope")
+```
+
+This grant is deprecated in OAuth 2.1 and should only be used when no other grant is possible.
+The
+[OAuth2ResourceOwnerPasswordAuth](https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.auth.OAuth2ResourceOwnerPasswordAuth)
+auth handler can obtain and refresh tokens with this grant automatically:
+
+```python
+import requests
+
+from requests_oauth2client import OAuth2ResourceOwnerPasswordAuth
+
+auth = OAuth2ResourceOwnerPasswordAuth(oauth2client, username="my_username", password="my_password", scope="myscope")
+resp = requests.get("https://myapi.local/resource", auth=auth)
+```
+
+#### Note on Authorization Request
 
 Authorization Requests generated by `OAuth2Client.authorization_request()` are instances of the class
 [AuthorizationRequest].
@@ -426,7 +532,7 @@ but in that case you need to supply your Authorization Endpoint URI, your `clien
 You can access every parameter from an [AuthorizationRequest] instance, as well as the generated `code_verifier`,
 as attributes of this instance.
 Once an Authorization Request URL is generated,
-it your application responsibility to redirect or otherwise send the user to that URL.
+it is your application's responsibility to redirect or otherwise send the user to that URL.
 You may use the `webbrowser` module from Python standard library to do so.
 Here is an example for generating Authorization Requests:
 
@@ -458,6 +564,37 @@ print(az_request.code_verifier)
 """
 gYK-ZnQfoat2bghwed7oEz--wvn4D70ksJ5GuWO9sXXygZ7PMnUlSpBmMCcNRHxdgTS9m_roYwGxF6HQxIqZVwXmxRJUziFHUFxDrNuUIjCJCx6gBhPlpFbUXulB1fo2
 """
+```
+
+#### Pushed Authorization Requests (PAR)
+
+If your AS supports [Pushed Authorization Requests](https://datatracker.ietf.org/doc/rfc9126/),
+you can push the Authorization Request to the PAR endpoint first,
+then redirect the user to the Authorization Endpoint with only a `request_uri` parameter.
+To do so, provide the `pushed_authorization_request_endpoint` when initializing your [OAuth2Client],
+then use the
+[.pushed_authorization_request()](https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.client.OAuth2Client.pushed_authorization_request)
+method:
+
+```python
+az_request = client.authorization_request(scope="openid email profile")
+par_request = client.pushed_authorization_request(az_request)
+
+# par_request is a RequestUriParameterAuthorizationRequest, its uri only contains client_id and request_uri:
+import webbrowser
+
+webbrowser.open(par_request.uri)
+```
+
+#### JWT-secured Authorization Requests (JAR)
+
+To send a [JWT-secured Authorization Request](https://datatracker.ietf.org/doc/rfc9101/) (JAR),
+sign your [AuthorizationRequest] with your client signing key using its `.sign()` method:
+
+```python
+jar_request = az_request.sign(jwk=private_jwk, alg="RS256", lifetime=60)
+webbrowser.open(jar_request.uri)
+# the resulting uri only contains the client_id and a `request` parameter
 ```
 
 #### Device Authorization Grant
@@ -530,7 +667,7 @@ assert device_auth_resp.verification_uri
 assert device_auth_resp.verification_uri_complete
 
 # then try to send your request with an OAuth2DeviceCodeAuth handler
-# this will pool the token endpoint until the user authorizes the device
+# this will poll the token endpoint until the user authorizes the device
 api_client = ApiClient(
     "https://your.protected.api/endpoint",
     auth=OAuth2DeviceCodeAuth(client, device_auth_resp),
@@ -544,7 +681,7 @@ resp = api_client.post(
 #### Client-Initiated BackChannel Authentication (CIBA)
 
 To initiate a BackChannel Authentication against the dedicated endpoint,
-read the response attributes and pool the Token Endpoint until the end-user successfully authenticates:
+read the response attributes and poll the Token Endpoint until the end-user successfully authenticates:
 
 ```python
 from requests_oauth2client import (
@@ -635,9 +772,9 @@ token = client.token_exchange(
 
 ### Supported Client Authentication Methods
 
-`requests_oauth2client` supports several client authentication methods, as defined in multiple OAuth2.x standards.
+`requests_oauth2client` supports several client authentication methods, as defined in multiple OAuth 2.x standards.
 You select the appropriate method to use when initializing your [OAuth2Client], with the `auth` parameter.
-Once initialized, a client will automatically use the configured authentication method every time it sends a requested
+Once initialized, a client will automatically use the configured authentication method every time it sends a request
 to an endpoint that requires client authentication.
 You don't have anything else to do afterwards.
 
@@ -661,7 +798,7 @@ client = OAuth2Client(
 #### Client Secret Post
 
 With **client_secret_post**, `client_id` and `client_secret` are included as part of the body form data.
-To use it, pass a [ClientSecretPost] instance `ClientSecretPost(client_id, client_secret)`. as `auth` parameter.
+To use it, pass a [ClientSecretPost] instance `ClientSecretPost(client_id, client_secret)` as `auth` parameter.
 This is the default when you pass a tuple `(client_id, client_secret)` as `auth` when initializing an [OAuth2Client]:
 
 ```python
@@ -797,7 +934,7 @@ If the Authorization Server returns a standard error, an exception will be raise
 The [OAuth2Client] class also supports sending requests to a Token Introspection Endpoint.
 
 To use this feature, you need to provide the Introspection Endpoint URI when creating an instance of [OAuth2Client],
-as `instrospection_endpoint` parameter.
+as `introspection_endpoint` parameter.
 The
 [introspect_token()](<https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.client.OAuth2Client.instrospect_token()>)
 method is then available for introspecting tokens:
@@ -842,7 +979,7 @@ The `userinfo()` method returns the data returned by the userinfo endpoint, deco
 ### Initializing an `OAuth2Client` from a discovery document
 
 You can initialize an [OAuth2Client] with the endpoint URIs mentioned in a standardised discovery document using the
-[OAuth2Client.from_discovery_endpoint()](https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.client.OAuth2Client.from_discovery_document)
+[OAuth2Client.from_discovery_endpoint()](https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.client.OAuth2Client.from_discovery_endpoint)
 class method:
 
 ```python
@@ -865,6 +1002,9 @@ and initialize an [OAuth2Client] pointing to the appropriate endpoint URIs.
 
 If you use the `issuer` keyword argument, the URI to the discovery endpoint will be deduced from that identifier,
 and a check will be made to ensure that the `issuer` from the retrieved metadata document matches that value.
+
+If you already have the discovery document data, you can initialize the client directly from it with
+[OAuth2Client.from_discovery_document()](https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.client.OAuth2Client.from_discovery_document).
 
 ### Using DPoP
 
@@ -962,7 +1102,7 @@ oauth2client = OAuth2Client.from_discovery_endpoint(
 )
 
 dpop_key = DPoPKey.generate(alg="RS512")  # generate a new DPoP key with an alg of your choice
-# or, for testing purposes only, your can load your own key
+# or, for testing purposes only, you can load your own key
 dpop_key = DPoPKey(
     private_key=jwskate.Jwk(
         {
@@ -1024,7 +1164,7 @@ oauth2client = OAuth2Client.from_discovery_endpoint(
     dpop_alg="RS256",  # choose the signing alg to use, and it will automatically determine the key type to generate.
     dpop_key_generator=lambda alg: DPoPKey.generate(
         alg=alg,
-        # those other parameters are for feature testing the AS, or for workarounding AS bugs:
+        # those other parameters are for feature testing the AS, or for working around AS bugs:
         jwt_typ="jwt+custom",  # you can customize the `typ` that is included in DPoP proof headers
         jti_generator=lambda: secrets.token_urlsafe(24),  # generate unique jti differently than the default UUIDs
         iat_generator=lambda: 12532424,  # override `iat` generation in DPoP proofs, here it will return a static value
@@ -1068,7 +1208,7 @@ as a result of the `requests.get()` call above:
 1. The first request is to get a token from the Authorization Server,
    here using a *Client Credentials* grant and including a DPoP proof.
    DPoP also works with all other grant types.
-   That first requests does not include a nonce.
+   That first request does not include a nonce.
    Since the AS requires a DPoP nonce,
    it replies to that request with an `error=use_dpop_nonce` flag and a generated DPoP nonce.
 
@@ -1303,6 +1443,34 @@ assert serialized == b"eyJhY2Nlc3NfdG9rZW4iOiAiLi4uIiwgInRva2VuX3R5cGUiOiAiQ3Vzd
 assert token_serializer.loads(serialized) == my_custom_token
 ```
 
+### Flask integration
+
+If you build a web application with [Flask](https://flask.palletsprojects.com), the `requests_oauth2client.flask`
+module provides
+[FlaskOAuth2ClientCredentialsAuth](https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.flask.auth.FlaskOAuth2ClientCredentialsAuth),
+an auth handler that stores the obtained token in the Flask `session` (serialized with [TokenSerializer]),
+so that each user of your application gets their own access token:
+
+```python
+from requests_oauth2client import OAuth2Client
+from requests_oauth2client.flask import FlaskOAuth2ClientCredentialsAuth
+
+oauth2client = OAuth2Client(
+    token_endpoint="https://url.to.the/token_endpoint",
+    client_id="client_id",
+    client_secret="client_secret",
+)
+
+auth = FlaskOAuth2ClientCredentialsAuth(oauth2client, session_key="oauth2_token", scope="myscope")
+```
+
+### Error handling
+
+When a request to an Authorization Server fails with a standard OAuth 2.x error, `requests_oauth2client` raises
+a dedicated exception from the `requests_oauth2client.exceptions` module, such as `TokenEndpointError`,
+`InvalidGrant`, `InvalidClient`, `AccessDenied`, `AuthorizationPending`, `SlowDown` or `UseDPoPNonce`.
+See the [API documentation](https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.exceptions) for the full list.
+
 ### Vendor-Specific clients
 
 `requests_oauth2client` is flexible enough to handle most use cases,
@@ -1331,14 +1499,14 @@ a0mgmt = Auth0.management_api_client("mytenant.eu", client_id="client_id", clien
 myusers = a0mgmt.get("users")
 ```
 
-[apiclient]: api/#requests_oauth2client.ApiClient
-[authorizationrequest]: api/#requests_oauth2client.authorization_request.AuthorizationRequest
-[authorizationresponse]: api/#requests_oauth2client.authorization_request.AuthorizationResponse
-[bearertoken]: api/#requests_oauth2client.tokens.BearerToken
-[clientsecretpost]: api/#requests_oauth2client.client_authentication.ClientSecretPost
-[dpopkey]: api/#requests_oauth2client.dpop.DPoPKey
-[dpoptoken]: api/#requests_oauth2client.tokens.DPoPToken
-[oauth2client]: api/#requests_oauth2client.client.OAuth2Client
-[oauth2clientcredentialsauth]: api/#requests_oauth2client.auth.OAuth2ClientCredentialsAuth
+[apiclient]: https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.ApiClient
+[authorizationrequest]: https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.authorization_request.AuthorizationRequest
+[authorizationresponse]: https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.authorization_request.AuthorizationResponse
+[bearertoken]: https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.tokens.BearerToken
+[clientsecretpost]: https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.client_authentication.ClientSecretPost
+[dpopkey]: https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.dpop.DPoPKey
+[dpoptoken]: https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.tokens.DPoPToken
+[oauth2client]: https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.client.OAuth2Client
+[oauth2clientcredentialsauth]: https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.auth.OAuth2ClientCredentialsAuth
 [requests]: https://requests.readthedocs.io/en/latest/
-[tokenserializer]: api/#requests_oauth2client.serialization.TokenSerializer
+[tokenserializer]: https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.serializers.TokenSerializer
