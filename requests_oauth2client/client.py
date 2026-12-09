@@ -21,7 +21,7 @@ from .client_authentication import ClientSecretPost, PrivateKeyJwt, client_auth_
 from .device_authorization import DeviceAuthorizationResponse
 from .discovery import oidc_discovery_document_url
 from .dpop import DPoPKey, DPoPToken, InvalidDPoPAlg, MissingDPoPNonce, RepeatedDPoPNonce
-from .enums import CodeChallengeMethods, Endpoints, GrantTypes, ResponseTypes, TokenType
+from .enums import CodeChallengeMethods, Endpoints, GrantTypes, JwtTypes, ResponseTypes, TokenType
 from .exceptions import (
     AccessDenied,
     AuthorizationPending,
@@ -1476,6 +1476,8 @@ An IdToken or a string representation of it is expected.
         token: str | BearerToken,
         token_type_hint: str | None = None,
         requests_kwargs: dict[str, Any] | None = None,
+        *,
+        jwt_response: bool = False,
         **introspect_kwargs: Any,
     ) -> Any:
         """Send a request to the Introspection Endpoint.
@@ -1498,6 +1500,10 @@ An IdToken or a string representation of it is expected.
             token: the token to instrospect
             token_type_hint: the `token_type_hint` to include in the request.
             requests_kwargs: additional parameters to the underling call to requests.post()
+            jwt_response: if `True`, request a JWT-secured introspection response, as specified in
+                [RFC 9701](https://www.rfc-editor.org/rfc/rfc9701.html), by sending the
+                `Accept: application/token-introspection+jwt` header. The JWT response will be
+                verified and its `token_introspection` claim returned.
             **introspect_kwargs: additional parameters to send to the introspection endpoint.
 
         Returns:
@@ -1532,6 +1538,7 @@ Invalid `token_type_hint`. To test arbitrary `token_type_hint` values, you must 
             Endpoints.INTROSPECTION,
             data=data,
             auth=self.auth,
+            accept=(f"application/{JwtTypes.TOKEN_INTROSPECTION_JWT}" if jwt_response else "application/json"),
             on_success=self.parse_introspection_response,
             on_failure=self.on_introspection_error,
             **requests_kwargs,
@@ -1549,18 +1556,66 @@ Invalid `token_type_hint`. To test arbitrary `token_type_hint` values, you must 
         to parse the returned response. This decodes the JSON content if possible, otherwise it
         returns the response as a string.
 
+        If the response Content-Type is `application/token-introspection+jwt`, as specified in
+        [RFC 9701](https://www.rfc-editor.org/rfc/rfc9701.html), the response is a JWT: its signature
+        is verified with the Authorization Server JWKS, its `typ` and `iss` are checked, and the
+        content of its `token_introspection` claim is returned.
+
         Args:
             response: the [Response][requests.Response] as returned by the Introspection Endpoint.
             dpop_key: the `DPoPKey` that was used to proof the token request, if any.
 
         Returns:
-            the decoded JSON content, or a `str` with the content.
+            the decoded JSON content, the `token_introspection` claim for JWT responses,
+            or a `str` with the content.
+
+        Raises:
+            UnknownIntrospectionError: if a JWT introspection response is invalid.
 
         """
+        content_type = response.headers.get("Content-Type", "").split(";")[0].strip()
+        if content_type == f"application/{JwtTypes.TOKEN_INTROSPECTION_JWT}":
+            return self._parse_jwt_introspection_response(response)
         try:
             return response.json()
         except ValueError:
             return response.text
+
+    def _parse_jwt_introspection_response(self, response: requests.Response) -> dict[str, Any]:
+        """Verify and decode a JWT-secured Token Introspection Response (RFC 9701).
+
+        Args:
+            response: the response as returned by the Introspection Endpoint.
+
+        Returns:
+            the content of the `token_introspection` claim.
+
+        Raises:
+            UnknownIntrospectionError: if the response is not a valid JWT introspection response.
+
+        """
+        try:
+            jwt = Jwt(response.text)
+        except Exception as exc:
+            raise UnknownIntrospectionError(response, self, "introspection response is not a valid JWT") from exc
+        if not isinstance(jwt, SignedJwt):
+            raise UnknownIntrospectionError(response, self, "introspection response JWT is not signed")
+        if jwt.typ != JwtTypes.TOKEN_INTROSPECTION_JWT:
+            raise UnknownIntrospectionError(
+                response, self, f"unexpected `typ` header in introspection response JWT: {jwt.typ!r}"
+            )
+        try:
+            jwt.verify_signature(self.authorization_server_jwks)
+        except Exception as exc:
+            raise UnknownIntrospectionError(response, self, "invalid signature on introspection response JWT") from exc
+        if self.issuer and jwt.issuer != self.issuer:
+            raise UnknownIntrospectionError(
+                response, self, f"mismatching `iss` claim in introspection response JWT: {jwt.issuer!r}"
+            )
+        token_introspection = jwt.claims.get("token_introspection")
+        if not isinstance(token_introspection, dict):
+            raise UnknownIntrospectionError(response, self, "missing `token_introspection` claim")
+        return token_introspection
 
     def on_introspection_error(self, response: requests.Response, *, dpop_key: DPoPKey | None = None) -> Any:  # noqa: ARG002
         """Error handler for `introspect_token()`.
