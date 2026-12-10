@@ -197,9 +197,9 @@ class AuthorizationResponse:
 
     """
 
-    code: str
+    code: str = field(repr=False)
     redirect_uri: str | None
-    code_verifier: str | None
+    code_verifier: str | None = field(repr=False)
     state: str | None
     nonce: str | None
     acr_values: tuple[str, ...] | None
@@ -587,7 +587,7 @@ class AuthorizationRequest:
         """Check that the received 'state' matches the requested one."""
         received_state = response.query.get("state")
         if self.state != received_state:
-            raise MismatchingState(self.state, received_state, self, response)
+            raise MismatchingState(received_state, self.state, self, response)
 
     def sign_request_jwt(
         self,

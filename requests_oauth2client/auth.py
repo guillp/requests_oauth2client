@@ -57,8 +57,8 @@ class OAuth2AccessTokenAuth(requests.auth.AuthBase):
 
     """
 
-    client: OAuth2Client = field(on_setattr=setters.frozen)
-    token: BearerToken | None
+    client: OAuth2Client = field(on_setattr=setters.frozen, repr=False)
+    token: BearerToken | None = field(repr=False)
     leeway: int = field(on_setattr=setters.frozen)
     token_kwargs: dict[str, Any] = field(on_setattr=setters.frozen)
 
@@ -161,7 +161,7 @@ class OAuth2AuthorizationCodeAuth(OAuth2AccessTokenAuth):  # type: ignore[overri
 
     """
 
-    code: str | AuthorizationResponse | None
+    code: str | AuthorizationResponse | None = field(repr=False)
 
     def __init__(
         self,
@@ -250,7 +250,7 @@ class OAuth2ResourceOwnerPasswordAuth(OAuth2AccessTokenAuth):  # type: ignore[ov
     """
 
     username: str
-    password: str
+    password: str = field(repr=False)
 
     def __init__(
         self,
@@ -315,7 +315,7 @@ class OAuth2DeviceCodeAuth(OAuth2AccessTokenAuth):  # type: ignore[override]
 
     """
 
-    device_code: str | DeviceAuthorizationResponse | None
+    device_code: str | DeviceAuthorizationResponse | None = field(repr=False)
     interval: int
     expires_in: int
 
