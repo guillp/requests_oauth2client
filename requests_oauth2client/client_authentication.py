@@ -16,7 +16,7 @@ from uuid import uuid4
 
 import requests
 import requests.auth
-from attrs import frozen
+from attrs import field, frozen
 from binapy import BinaPy
 from jwskate import Jwk, Jwt, SignatureAlgs, SymmetricJwk, to_jwk
 
@@ -92,7 +92,7 @@ class ClientSecretBasic(BaseClientAuthenticationMethod):
 
     """
 
-    client_secret: str
+    client_secret: str = field(repr=False)
 
     def __init__(self, client_id: str, client_secret: str) -> None:
         self.__attrs_init__(
@@ -140,7 +140,7 @@ class ClientSecretPost(BaseClientAuthenticationMethod):
 
     """
 
-    client_secret: str
+    client_secret: str = field(repr=False)
 
     def __init__(self, client_id: str, client_secret: str) -> None:
         self.__attrs_init__(
@@ -244,7 +244,7 @@ class ClientSecretJwt(BaseClientAssertionAuthenticationMethod):
 
     """
 
-    client_secret: str
+    client_secret: str = field(repr=False)
 
     def __init__(
         self,
@@ -350,7 +350,7 @@ class PrivateKeyJwt(BaseClientAssertionAuthenticationMethod):
 
     """
 
-    private_jwk: Jwk
+    private_jwk: Jwk = field(repr=False)
 
     def __init__(
         self,
@@ -532,8 +532,8 @@ or use `client_id` and one of `client_secret` or `private_key`.
         elif isinstance(credential, str):
             client_secret = credential
         else:
-            msg = "This credential type is not supported:"
-            raise UnsupportedClientCredentials(msg, type(credential), credential)
+            msg = f"This credential type is not supported: {type(credential)}"
+            raise UnsupportedClientCredentials(msg)
 
     if client_id is None:
         msg = "A client_id must be provided."
