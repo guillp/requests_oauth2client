@@ -72,8 +72,11 @@ from .device_authorization import (
     DeviceAuthorizationResponse,
 )
 from .discovery import (
+    InvalidProtectedResourceMetadata,
+    fetch_protected_resource_metadata,
     oauth2_discovery_document_url,
     oidc_discovery_document_url,
+    protected_resource_metadata_document_url,
     well_known_uri,
 )
 from .dpop import (
@@ -212,6 +215,7 @@ __all__ = [
     "InvalidMaxAgeParam",
     "InvalidParam",
     "InvalidPathParam",
+    "InvalidProtectedResourceMetadata",
     "InvalidPushedAuthorizationResponse",
     "InvalidRequest",
     "InvalidRequestForClientAuthentication",
@@ -274,8 +278,10 @@ __all__ = [
     "UnsupportedResponseTypeParam",
     "UnsupportedTokenType",
     "UseDPoPNonce",
+    "fetch_protected_resource_metadata",
     "oauth2_discovery_document_url",
     "oidc_discovery_document_url",
+    "protected_resource_metadata_document_url",
     "requests",
     "validate_dpop_proof",
     "validate_endpoint_uri",
