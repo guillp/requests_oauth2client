@@ -20,7 +20,7 @@ default_install_hook_types = [
 
 [[repos]]
 repo = "https://github.com/gitleaks/gitleaks"
-rev = "83d9cd684c87d95d656c1458ef04895a7f1cbd8e"
+rev = "v8.30.1"
 hooks = [
   {
     id = "gitleaks",
@@ -30,7 +30,7 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/astral-sh/ruff-pre-commit"
-rev = "9026c9127e153371d7a78dfcb0c45ae2046a3d10"
+rev = "v0.17.7"
 hooks = [
   {
     id = "ruff-format",
@@ -45,7 +45,7 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/abravalheri/validate-pyproject"
-rev = "82d21874c3242e4dc27bb47641c996902ef64eef"
+rev = "v0.27"
 hooks = [
   {
     id = "validate-pyproject",
@@ -56,7 +56,7 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/pre-commit/mirrors-mypy"
-rev = "ad26ebfa797fcb9b8f83275937c1c1d6e126719c"
+rev = "v2.4.1"
 hooks = [
   {
     id = "mypy",
@@ -84,7 +84,7 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/python-jsonschema/check-jsonschema"
-rev = "5cd68003238a7d47422b94d96a5fa492667cc92c"
+rev = "0.40.0"
 hooks = [
   {
     id = "check-github-workflows",
@@ -95,7 +95,7 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/rvben/rumdl-pre-commit"
-rev = "10e90d8bc9f1e08f45b243a79d7340e6d8df4020"
+rev = "v0.4.2"
 hooks = [
   {
     id = "rumdl",
@@ -106,7 +106,7 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/shellcheck-py/shellcheck-py"
-rev = "a6564f5d57444e123433a5c9af733e3975c77229"
+rev = "v0.11.0.1-1"
 hooks = [
   {
     id = "shellcheck",
@@ -116,7 +116,7 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/openstack/bashate"
-rev = "fbd7c2534c2701351c603ff700ddf08202430a31"
+rev = "2.1.1"
 hooks = [
   {
     id = "bashate",
@@ -130,7 +130,7 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/biomejs/pre-commit"
-rev = "3ca35879979221bf1f403d65f2243655a4da388f"
+rev = "v2.6.11"
 hooks = [
   {
     id = "biome-format",
@@ -141,7 +141,7 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/pre-commit/pre-commit-hooks"
-rev = "3e8a8703264a2f4a69428a0aa4dcb512790b2c8c"
+rev = "v6.0.0"
 hooks = [
   {
     id = "check-executables-have-shebangs",
@@ -194,7 +194,7 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/commitizen-tools/commitizen"
-rev = "fb3d172721d67324b2b85cce07abe9caa3cea492"
+rev = "v4.20.1"
 hooks = [
   {
     id = "commitizen",
@@ -206,7 +206,7 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/codespell-project/codespell"
-rev = "57b21406f092110c18776e39b0bda50d37c945c8"
+rev = "v2.4.3"
 hooks = [
   {
     id = "codespell",
