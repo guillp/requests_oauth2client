@@ -29,7 +29,7 @@ jobs:
         uses: astral-sh/setup-uv@v7
 
       - name: Run prek autoupdate
-        run: uv run --frozen prek autoupdate
+        run: uv run --frozen prek autoupdate --freeze
 
       - name: Create pull request
         uses: peter-evans/create-pull-request@v8
