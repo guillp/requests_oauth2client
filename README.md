@@ -871,7 +871,7 @@ client = OAuth2Client("https://url.to.the/token_endpoint", auth=PrivateKeyJwt("c
 # or
 client = OAuth2Client("https://url.to.the/token_endpoint", auth=("client_id", private_jwk))
 # or
-client = OAuth2Client("https://url.to.the/token_endpoint", client_id="client_id", private_jwk=private_jwk)
+client = OAuth2Client("https://url.to.the/token_endpoint", client_id="client_id", private_key=private_jwk)
 ```
 
 This method can be considered more secure than those relying on a client secret,
