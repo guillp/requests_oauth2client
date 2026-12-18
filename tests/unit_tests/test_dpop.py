@@ -7,6 +7,7 @@ from freezegun import freeze_time
 from jwskate import Jwk, Jwt, KeyManagementAlgs, SignatureAlgs, SignedJwt
 
 from requests_oauth2client import (
+    BearerToken,
     DPoPKey,
     DPoPToken,
     InvalidDPoPAccessToken,
@@ -178,6 +179,9 @@ def test_dpop_errors() -> None:
 
     with pytest.raises(InvalidDPoPKey, match="not an asymmetric private key"):
         DPoPKey(private_key=Jwk.generate(alg="HS256"))
+
+    with pytest.raises(InvalidDPoPKey):
+        DPoPKey(private_key={"foo": "bar"})
 
     with pytest.raises(InvalidDPoPAlg):
         OAuth2Client(
@@ -742,3 +746,63 @@ def test_dpop_proof_with_lifetime() -> None:
             htu=htu,
             leeway=60,
         )
+
+
+def _request_grant(client: OAuth2Client, grant: str) -> BearerToken:
+    """Send a token request with the given grant type."""
+    if grant == "authorization_code":
+        return client.authorization_code("my_code")
+    if grant == "device_code":
+        return client.device_code("my_device_code")
+    if grant == "token_exchange":
+        return client.token_exchange(subject_token=BearerToken("subject_token"))
+    if grant == "jwt_bearer":
+        key = Jwk.generate(alg="ES256")
+        assertion = Jwt.sign({"iat": Jwt.timestamp(), "exp": Jwt.timestamp(60), "sub": "some_user_id"}, key)
+        return client.jwt_bearer(assertion)
+
+    msg = f"Unknown grant type: {grant}"  # pragma: no cover
+    raise AssertionError(msg)  # pragma: no cover
+
+
+@freeze_time()
+@pytest.mark.parametrize(
+    "grant",
+    ["authorization_code", "device_code", "token_exchange", "jwt_bearer"],
+)
+def test_dpop_bound_access_tokens_applies_to_all_grant_types(
+    requests_mock: RequestsMocker, token_endpoint: str, grant: str
+) -> None:
+    """A client with `dpop_bound_access_tokens=True` must DPoP-proof its token requests.
+
+    Regression test: the `authorization_code`, `device_code`, `token_exchange` and `jwt_bearer`
+    grant methods used to default to `dpop=False`, silently overriding the client-level
+    `dpop_bound_access_tokens` configuration.
+
+    """
+    client = OAuth2Client(
+        token_endpoint=token_endpoint,
+        client_id="foo",
+        client_secret="bar",
+        dpop_bound_access_tokens=True,
+    )
+
+    requests_mock.post(
+        token_endpoint,
+        json={
+            "access_token": "Kz~8mXK1EalYznwH-LC-1fBAo.4Ljp~zsPE_NeO.gxU",
+            "token_type": "DPoP",
+            "expires_in": 2677,
+        },
+    )
+
+    token = _request_grant(client, grant)
+    assert isinstance(token, DPoPToken)
+    assert requests_mock.called_once
+    token_request = requests_mock.last_request
+    assert token_request is not None
+    dpop = Jwt(token_request.headers["DPoP"])
+    assert isinstance(dpop, SignedJwt)
+    assert dpop.claims["htm"] == "POST"
+    assert dpop.claims["htu"] == token_endpoint
+    assert dpop.verify_signature(token.dpop_key.public_jwk)
