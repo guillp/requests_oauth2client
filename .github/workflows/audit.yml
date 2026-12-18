@@ -1,0 +1,32 @@
+name: Dependency Audit
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # release/publish/audit runs must never be cancelled mid-flight
+  cancel-in-progress: false
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # every Monday at 06:00 UTC
+  workflow_dispatch:
+
+jobs:
+  audit:
+    # Scans uv.lock for known vulnerabilities. Non-blocking for now, since the
+    # lock currently includes untriaged advisories in dev/doc tooling.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Audit dependencies for known vulnerabilities
+        run: uv audit
+
+    timeout-minutes: 30
