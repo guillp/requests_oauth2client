@@ -33,8 +33,8 @@ jobs:
       - name: Run mypy
         run: uv run --frozen mypy requests_oauth2client
 
-      - name: Run actionlint
-        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 .github/workflows/*.yml
+      - name: Run jactionlint
+        uses: jdx/jactionlint@a802612e0846e690cda57bfdd3113b53cf4683a2 # v2.7.2
 
       - name: Run zizmor
         run: uv run --frozen zizmor .github/workflows/*.yml
