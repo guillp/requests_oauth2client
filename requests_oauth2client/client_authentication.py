@@ -203,7 +203,18 @@ class BaseClientAssertionAuthenticationMethod(BaseClientAuthenticationMethod):
 
         """
         r = super().__call__(r)
-        audience = self.aud or r.url
+        audience: str | None
+        if self.aud is not None:
+            audience = self.aud
+        else:
+            audience = r.url
+            warnings.warn(
+                "No audience (`aud`) provided for the client assertion."
+                " The target endpoint URL will be used as audience."
+                " As per RFC 10070, the AS Issuer identifier should be used as the sole `aud` value instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
         if audience is None:
             raise InvalidRequestForClientAuthentication(r)  # pragma: no cover
         params = (
@@ -232,7 +243,9 @@ class ClientSecretJwt(BaseClientAssertionAuthenticationMethod):
         alg: the alg to use to sign generated Client Assertions.
         lifetime: the lifetime to use for generated Client Assertions.
         jti_gen: a function to generate JWT Token Ids (`jti`) for generated Client Assertions.
-        aud: the audience value to use. If `None` (default), the endpoint URL will be used.
+        aud: the audience value to use. If `None` (default), the endpoint URL will be used, but as per
+            [RFC 10070](https://www.rfc-editor.org/rfc/rfc10070.html), the AS Issuer identifier should be
+            used as the sole `aud` value instead.
 
     Example:
         ```python
@@ -256,6 +269,15 @@ class ClientSecretJwt(BaseClientAssertionAuthenticationMethod):
         aud: str | None = None,
         typ: str = JwtTypes.CLIENT_AUTHENTICATION_JWT,
     ) -> None:
+        if aud is None:
+            warnings.warn(
+                "No audience (`aud`) provided for `ClientSecretJwt` authentication method."
+                " The target endpoint URL will be used as audience."
+                " It is recommended to provide the AS Issuer identifier as `aud` value,"
+                " as required by RFC 10070.",
+                stacklevel=2,
+            )
+
         self.__attrs_init__(
             client_id=client_id,
             client_secret=client_secret,
@@ -333,7 +355,9 @@ class PrivateKeyJwt(BaseClientAssertionAuthenticationMethod):
         alg: the alg to use to sign generated Client Assertions.
         lifetime: the lifetime to use for generated Client Assertions.
         jti_gen: a function to generate JWT Token Ids (`jti`) for generated Client Assertions.
-        aud: the audience value to use. If `None` (default), the endpoint URL will be used.
+        aud: the audience value to use. If `None` (default), the endpoint URL will be used, but as per
+            [RFC 10070](https://www.rfc-editor.org/rfc/rfc10070.html), the AS Issuer identifier should be
+            used as the sole `aud` value instead.
 
     Example:
         ```python
@@ -544,4 +568,15 @@ or use `client_id` and one of `client_secret` or `private_key`.
     if client_secret is None:
         return PublicApp(str(client_id))
 
-    return default_auth_handler(str(client_id), str(client_secret))
+    return _secret_auth_handler(str(client_id), str(client_secret), audience, default_auth_handler)
+
+
+def _secret_auth_handler(
+    client_id: str,
+    client_secret: str,
+    audience: str | None,
+    default_auth_handler: type[ClientSecretPost | ClientSecretBasic | ClientSecretJwt],
+) -> requests.auth.AuthBase:
+    if default_auth_handler is ClientSecretJwt and audience is not None:
+        return ClientSecretJwt(client_id, client_secret, aud=audience)
+    return default_auth_handler(client_id, client_secret)
