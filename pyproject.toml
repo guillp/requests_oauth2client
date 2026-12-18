@@ -66,6 +66,10 @@ test = [
     "requests-mock>=1.9.3",
 ]
 
+[tool.uv]
+# Rolling 12-day cooldown: ignore packages released in the last 12 days
+exclude-newer = "12 days ago"
+
 [tool.hatch.build.targets.sdist]
 include = [
     "requests_oauth2client",
