@@ -1254,3 +1254,24 @@ def test_custom_ports_in_endpoints(requests_mock: RequestsMocker) -> None:
         == token_endpoint
     )
     assert requests_mock.called_once
+
+
+def test_client_context_manager_does_not_swallow_exceptions(
+    requests_mock: RequestsMocker,
+    token_endpoint: str,
+    client_id: str,
+    client_secret: str,
+    jwks_uri: str,
+) -> None:
+    """Exceptions raised inside a `with client:` block must propagate.
+
+    Regression test: `OAuth2Client.__exit__()` used to return `True`, which silently
+    suppressed any exception raised inside the `with` block.
+
+    """
+    client = OAuth2Client(token_endpoint, (client_id, client_secret), jwks_uri=jwks_uri)
+    requests_mock.get(jwks_uri, json={"keys": []})
+
+    msg = "this exception must not be swallowed"
+    with client, pytest.raises(ValueError, match=msg):
+        raise ValueError(msg)

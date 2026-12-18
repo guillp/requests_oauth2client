@@ -26,6 +26,8 @@ from requests_oauth2client import (
 from tests.utils import join_url
 
 if TYPE_CHECKING:
+    from types import EllipsisType
+
     from requests_oauth2client.client_authentication import BaseClientAuthenticationMethod
     from tests.utils import FixtureRequest
 
@@ -324,7 +326,7 @@ def sub() -> str:
     scope="session",
     params=[None, "state", ...],
 )
-def state(request: FixtureRequest) -> ellipsis | str | None:
+def state(request: FixtureRequest) -> EllipsisType | str | None:
     return request.param
 
 
@@ -342,7 +344,7 @@ def auth_request_kwargs(request: FixtureRequest) -> dict[str, Any]:
     scope="session",
     params=[None, "nonce", ...],
 )
-def nonce(request: FixtureRequest) -> ellipsis | str | None:
+def nonce(request: FixtureRequest) -> EllipsisType | str | None:
     return request.param
 
 
@@ -380,8 +382,8 @@ def authorization_request(  # noqa: C901
     client_id: str,
     redirect_uri: str,
     scope: str | list[str] | None,
-    state: ellipsis | str | None,
-    nonce: ellipsis | str | None,
+    state: EllipsisType | str | None,
+    nonce: EllipsisType | str | None,
     code_verifier: str,
     code_challenge_method: str,
     expected_issuer: str | None,

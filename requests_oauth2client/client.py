@@ -54,7 +54,7 @@ from .utils import InvalidUri, validate_endpoint_uri, validate_issuer_uri
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
-    from types import TracebackType
+    from types import EllipsisType, TracebackType
 
     from mypy_extensions import DefaultNamedArg
 
@@ -261,7 +261,7 @@ class OAuth2Client:
 
     """
 
-    auth: requests.auth.AuthBase
+    auth: requests.auth.AuthBase = field(repr=False)
     token_endpoint: str = field()
     revocation_endpoint: str | None = field()
     introspection_endpoint: str | None = field()
@@ -276,7 +276,7 @@ class OAuth2Client:
     issuer: str | None = field()
     id_token_signed_response_alg: str | None
     id_token_encrypted_response_alg: str | None
-    id_token_decryption_key: Jwk | None
+    id_token_decryption_key: Jwk | None = field(repr=False)
     code_challenge_method: str | None
     authorization_response_iss_parameter_supported: bool
     session: requests.Session
@@ -749,7 +749,7 @@ keeps trying to obey the new DPoP `nonce` values as provided by the Authorizatio
         code: str | AuthorizationResponse,
         *,
         validate: bool = True,
-        dpop: bool = False,
+        dpop: bool | None = None,
         dpop_key: DPoPKey | None = None,
         requests_kwargs: dict[str, Any] | None = None,
         **token_kwargs: Any,
@@ -786,7 +786,7 @@ keeps trying to obey the new DPoP `nonce` values as provided by the Authorizatio
             token_kwargs.setdefault("code_verifier", code.code_verifier)
             token_kwargs.setdefault("redirect_uri", code.redirect_uri)
             azr = code
-            dpop_key = code.dpop_key
+            dpop_key = code.dpop_key or dpop_key
             code = code.code
 
         requests_kwargs = requests_kwargs or {}
@@ -840,7 +840,7 @@ keeps trying to obey the new DPoP `nonce` values as provided by the Authorizatio
         self,
         device_code: str | DeviceAuthorizationResponse,
         *,
-        dpop: bool = False,
+        dpop: bool | None = None,
         dpop_key: DPoPKey | None = None,
         requests_kwargs: dict[str, Any] | None = None,
         **token_kwargs: Any,
@@ -922,7 +922,7 @@ keeps trying to obey the new DPoP `nonce` values as provided by the Authorizatio
         actor_token: str | BearerToken | IdToken | None = None,
         actor_token_type: str | None = None,
         requested_token_type: str | None = None,
-        dpop: bool = False,
+        dpop: bool | None = None,
         dpop_key: DPoPKey | None = None,
         requests_kwargs: dict[str, Any] | None = None,
         **token_kwargs: Any,
@@ -980,7 +980,7 @@ keeps trying to obey the new DPoP `nonce` values as provided by the Authorizatio
         self,
         assertion: Jwt | str,
         *,
-        dpop: bool = False,
+        dpop: bool | None = None,
         dpop_key: DPoPKey | None = None,
         requests_kwargs: dict[str, Any] | None = None,
         **token_kwargs: Any,
@@ -1055,8 +1055,8 @@ keeps trying to obey the new DPoP `nonce` values as provided by the Authorizatio
         scope: str | Iterable[str] | None = "openid",
         response_type: str = ResponseTypes.CODE,
         redirect_uri: str | None = None,
-        state: str | ellipsis | None = ...,  # noqa: F821
-        nonce: str | ellipsis | None = ...,  # noqa: F821
+        state: str | EllipsisType | None = ...,
+        nonce: str | EllipsisType | None = ...,
         code_verifier: str | None = None,
         dpop: bool | None = None,
         dpop_key: DPoPKey | None = None,
@@ -2057,8 +2057,8 @@ Mismatching `issuer` value in discovery document (received '{discovery.get("issu
         exc_type: type[BaseException] | None,
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
-    ) -> bool:
-        return True
+    ) -> None:
+        """Do not suppress exceptions raised inside the `with` block."""
 
     def _require_endpoint(self, endpoint: str) -> str:
         """Check that a required endpoint url is set."""

@@ -242,7 +242,11 @@ class MismatchingState(InvalidAuthResponse):
     def __init__(
         self, received: str | None, expected: str | None, request: AuthorizationRequest, response: URL
     ) -> None:
-        super().__init__(f"mismatching `state` (received '{received}', expected '{expected}')", request, response)
+        super().__init__(
+            f"mismatching `state` (received '{received}')",
+            request,
+            response,
+        )
         self.received = received
         self.expected = expected
 

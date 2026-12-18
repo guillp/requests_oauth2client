@@ -324,3 +324,28 @@ def test_missing_backchannel_authentication_endpoint(token_endpoint: str, client
     client = OAuth2Client(token_endpoint, (client_id, client_secret))
     with pytest.raises(AttributeError):
         client.backchannel_authentication_request(login_hint="username@foo.bar")
+
+
+def test_falsy_custom_attribute(requests_mock: RequestsMocker) -> None:
+    """A custom parameter with a falsy value must be returned as-is.
+
+    Regression test: `__getattr__` used to fall back to `super().__getattribute__(key)`
+    for falsy values, raising `AttributeError` for custom parameters that were actually
+    present in the response.
+
+    """
+    bca_response = BackChannelAuthenticationResponse(
+        "auth_req_id",
+        custom_zero=0,
+        custom_empty="",
+        custom_false=False,
+        custom_none=None,
+        custom_list=[],
+    )
+    assert bca_response.custom_zero == 0
+    assert bca_response.custom_empty == ""
+    assert bca_response.custom_false is False
+    assert bca_response.custom_none is None
+    assert bca_response.custom_list == []
+    with pytest.raises(AttributeError):
+        bca_response.nonexistent_attribute

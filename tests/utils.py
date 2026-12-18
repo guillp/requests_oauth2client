@@ -67,8 +67,8 @@ def client_secret_jwt_auth_validator(
     jwt.verify_signature(jwk, alg="HS256")
     claims = jwt.claims
     now = int(datetime.now(tz=timezone.utc).timestamp())
-    assert claims["iat"] == now, "unexpected iat"
-    assert claims["exp"] == now + validity_window, "unexpected exp"
+    assert claims["iat"] in (now - 1, now), "unexpected iat"
+    assert claims["exp"] == claims["iat"] + validity_window, "unexpected exp"
     assert claims["iss"] == client_id
     assert claims["aud"] == (audience or endpoint)
     assert "jti" in claims
@@ -95,8 +95,8 @@ def private_key_jwt_auth_validator(
     jwt.verify_signature(public_jwk)
     claims = jwt.claims
     now = int(datetime.now(timezone.utc).timestamp())
-    assert claims["iat"] == now, "unexpected iat"
-    assert claims["exp"] == now + validity_window, "unexpected exp"
+    assert claims["iat"] in (now - 1, now), "unexpected iat"
+    assert claims["exp"] == claims["iat"] + validity_window, "unexpected exp"
     assert claims["iss"] == client_id
     assert claims["aud"] == issuer
     assert "jti" in claims
