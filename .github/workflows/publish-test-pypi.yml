@@ -43,3 +43,5 @@ jobs:
         with:
           repository-url: https://test.pypi.org/legacy/
           attestations: true
+
+    timeout-minutes: 30

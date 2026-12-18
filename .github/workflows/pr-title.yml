@@ -29,3 +29,5 @@ jobs:
             echo "::error::PR title must follow Conventional Commits (https://www.conventionalcommits.org), e.g. 'feat: add x' or 'fix(client): correct y'. Got: $PR_TITLE"
             exit 1
           fi
+
+    timeout-minutes: 30

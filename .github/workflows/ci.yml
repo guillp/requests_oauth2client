@@ -39,6 +39,7 @@ jobs:
       - name: Run zizmor
         run: uv run --frozen zizmor .github/workflows/*.yml
 
+    timeout-minutes: 30
   test:
     runs-on: ubuntu-latest
     strategy:
@@ -67,6 +68,7 @@ jobs:
           files: coverage.xml
           verbose: true
 
+    timeout-minutes: 30
   audit:
     name: Dependency audit
     # Scans uv.lock for known vulnerabilities. Non-blocking for now, since the
@@ -81,3 +83,5 @@ jobs:
 
       - name: Audit dependencies for known vulnerabilities
         run: uv audit
+
+    timeout-minutes: 30

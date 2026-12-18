@@ -1,6 +1,0 @@
-# jactionlint configuration
-# https://jactionlint.jdx.dev/config
-rules:
-  missing-timeout:
-    # default timeout applied to every job that does not set timeout-minutes
-    default-minutes: 30
