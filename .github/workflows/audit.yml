@@ -1,0 +1,23 @@
+name: Dependency Audit
+
+permissions:
+  contents: read
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # every Monday at 06:00 UTC
+  workflow_dispatch:
+
+jobs:
+  audit:
+    # Scans uv.lock for known vulnerabilities. Non-blocking for now, since the
+    # lock currently includes untriaged advisories in dev/doc tooling.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+
+      - name: Audit dependencies for known vulnerabilities
+        run: uv audit
