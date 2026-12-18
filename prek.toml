@@ -214,3 +214,35 @@ hooks = [
     additional_dependencies = ["tomli"]
   }
 ]
+
+[[repos]]
+repo = "builtin"
+hooks = [
+  { id = "check-added-large-files" },
+  { id = "check-case-conflict" },
+  { id = "check-commit-trailers" },
+  { id = "check-executables-have-shebangs" },
+  { id = "check-illegal-windows-names" },
+  { id = "check-json" },
+  { id = "check-json5" },
+  { id = "check-jsonc", args = ["--allow-trailing-commas"] },
+  { id = "check-merge-conflict" },
+  { id = "check-shebang-scripts-are-executable" },
+  { id = "check-signed-commit" },
+  { id = "check-symlinks" },
+  { id = "check-toml" },
+  { id = "check-vcs-permalinks" },
+  { id = "check-xml" },
+  { id = "check-yaml", args = ["--unsafe"] },
+  { id = "destroyed-symlinks" },
+  { id = "detect-private-key" },
+  { id = "end-of-file-fixer" },
+  { id = "fix-byte-order-marker" },
+  { id = "forbid-new-submodules" },
+  { id = "mixed-line-ending" },
+  { id = "no-commit-to-branch" },
+  { id = "normalize-indentation" },
+  { id = "pretty-format-json", args = ["--autofix", "--no-sort-keys"] },
+  { id = "requirements-txt-fixer" },
+  { id = "trailing-whitespace" }
+]

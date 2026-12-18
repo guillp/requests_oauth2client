@@ -54,7 +54,7 @@ from .utils import InvalidUri, validate_endpoint_uri, validate_issuer_uri
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
-    from types import TracebackType
+    from types import EllipsisType, TracebackType
 
     from mypy_extensions import DefaultNamedArg
 
@@ -1055,8 +1055,8 @@ keeps trying to obey the new DPoP `nonce` values as provided by the Authorizatio
         scope: str | Iterable[str] | None = "openid",
         response_type: str = ResponseTypes.CODE,
         redirect_uri: str | None = None,
-        state: str | ellipsis | None = ...,  # noqa: F821
-        nonce: str | ellipsis | None = ...,  # noqa: F821
+        state: str | EllipsisType | None = ...,
+        nonce: str | EllipsisType | None = ...,
         code_verifier: str | None = None,
         dpop: bool | None = None,
         dpop_key: DPoPKey | None = None,

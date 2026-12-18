@@ -32,6 +32,7 @@ from .utils import accepts_expires_in
 if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
     from datetime import datetime
+    from types import EllipsisType
 
 
 class UnsupportedCodeChallengeMethod(ValueError):
@@ -375,8 +376,8 @@ class AuthorizationRequest:
         redirect_uri: str | None = None,
         scope: str | Iterable[str] | None = "openid",
         response_type: str = ResponseTypes.CODE,
-        state: str | ellipsis | None = ...,  # noqa: F821
-        nonce: str | ellipsis | None = ...,  # noqa: F821
+        state: str | EllipsisType | None = ...,
+        nonce: str | EllipsisType | None = ...,
         code_verifier: str | None = None,
         code_challenge_method: str | None = CodeChallengeMethods.S256,
         acr_values: str | Iterable[str] | None = None,

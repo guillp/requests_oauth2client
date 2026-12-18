@@ -25,7 +25,8 @@ It also supports:
 - [OpenID Connect 1.0](https://openid.net/specs/openid-connect-core-1_0.html)
 - [PKCE](https://www.rfc-editor.org/rfc/rfc7636.html)
 - [Client Assertions](https://www.rfc-editor.org/rfc/rfc7523.html#section-2.2)
-- [Token Revocation](https://www.rfc-editor.org/rfc/rfc7009.html) and [Introspection](https://www.rfc-editor.org/rfc/rfc7662.html)
+- [Token Revocation](https://www.rfc-editor.org/rfc/rfc7009.html)
+  and [Introspection](https://www.rfc-editor.org/rfc/rfc7662.html)
 - [Resource Indicators](https://www.rfc-editor.org/rfc/rfc8707.html)
 - [JWT-secured Authorization Requests](https://datatracker.ietf.org/doc/rfc9101/) (JAR)
 - [Pushed Authorization Requests](https://datatracker.ietf.org/doc/rfc9126/) (PAR)
@@ -122,8 +123,9 @@ This authentication handler will add a `Authorization: Bearer <my_access_token>`
 with your access token value, properly formatted according to
 [RFC6750](https://datatracker.ietf.org/doc/html/rfc6750#section-2.1).
 
-If you have an [OAuth2Client] and want the token to be automatically refreshed once it is expired,
-use [OAuth2AccessTokenAuth](https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.auth.OAuth2AccessTokenAuth) instead:
+If you have an [OAuth2Client] and want the token to be automatically refreshed once it is expired, use
+[OAuth2AccessTokenAuth](https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.auth.OAuth2AccessTokenAuth)
+instead:
 
 ```python
 import requests
@@ -571,8 +573,7 @@ gYK-ZnQfoat2bghwed7oEz--wvn4D70ksJ5GuWO9sXXygZ7PMnUlSpBmMCcNRHxdgTS9m_roYwGxF6HQ
 If your AS supports [Pushed Authorization Requests](https://datatracker.ietf.org/doc/rfc9126/),
 you can push the Authorization Request to the PAR endpoint first,
 then redirect the user to the Authorization Endpoint with only a `request_uri` parameter.
-To do so, provide the `pushed_authorization_request_endpoint` when initializing your [OAuth2Client],
-then use the
+To do so, provide the `pushed_authorization_request_endpoint` when initializing your [OAuth2Client], then use the
 [.pushed_authorization_request()](https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.client.OAuth2Client.pushed_authorization_request)
 method:
 
@@ -774,8 +775,8 @@ token = client.token_exchange(
 
 `requests_oauth2client` supports several client authentication methods, as defined in multiple OAuth 2.x standards.
 You select the appropriate method to use when initializing your [OAuth2Client], with the `auth` parameter.
-Once initialized, a client will automatically use the configured authentication method every time it sends a request
-to an endpoint that requires client authentication.
+Once initialized, a client will automatically use the configured authentication method every time it sends a request to
+an endpoint that requires client authentication.
 You don't have anything else to do afterwards.
 
 #### Client Secret Basic
@@ -1003,7 +1004,8 @@ and initialize an [OAuth2Client] pointing to the appropriate endpoint URIs.
 If you use the `issuer` keyword argument, the URI to the discovery endpoint will be deduced from that identifier,
 and a check will be made to ensure that the `issuer` from the retrieved metadata document matches that value.
 
-If you already have the discovery document data, you can initialize the client directly from it with
+If you already have the discovery document data,
+you can initialize the client directly from it with
 [OAuth2Client.from_discovery_document()](https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.client.OAuth2Client.from_discovery_document).
 
 ### Using DPoP
@@ -1445,11 +1447,11 @@ assert token_serializer.loads(serialized) == my_custom_token
 
 ### Flask integration
 
-If you build a web application with [Flask](https://flask.palletsprojects.com), the `requests_oauth2client.flask`
-module provides
+If you build a web application with [Flask](https://flask.palletsprojects.com),
+the `requests_oauth2client.flask` module provides
 [FlaskOAuth2ClientCredentialsAuth](https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.flask.auth.FlaskOAuth2ClientCredentialsAuth),
-an auth handler that stores the obtained token in the Flask `session` (serialized with [TokenSerializer]),
-so that each user of your application gets their own access token:
+an auth handler that stores the obtained token in the Flask `session` (serialized with [TokenSerializer]), so that each
+user of your application gets their own access token:
 
 ```python
 from requests_oauth2client import OAuth2Client
@@ -1466,10 +1468,12 @@ auth = FlaskOAuth2ClientCredentialsAuth(oauth2client, session_key="oauth2_token"
 
 ### Error handling
 
-When a request to an Authorization Server fails with a standard OAuth 2.x error, `requests_oauth2client` raises
-a dedicated exception from the `requests_oauth2client.exceptions` module, such as `TokenEndpointError`,
-`InvalidGrant`, `InvalidClient`, `AccessDenied`, `AuthorizationPending`, `SlowDown` or `UseDPoPNonce`.
-See the [API documentation](https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.exceptions) for the full list.
+When a request to an Authorization Server fails with a standard OAuth 2.x error,
+`requests_oauth2client` raises a dedicated exception from the `requests_oauth2client.exceptions` module,
+such as `TokenEndpointError`, `InvalidGrant`, `InvalidClient`, `AccessDenied`, `AuthorizationPending`,
+`SlowDown` or `UseDPoPNonce`.
+See the [API documentation](https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.exceptions)
+for the full list.
 
 ### Vendor-Specific clients
 
