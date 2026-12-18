@@ -1,0 +1,31 @@
+# Checks that pull request titles follow the Conventional Commits specification
+name: pr title
+
+on:
+  pull_request:
+    types: [opened, reopened, edited, synchronize]
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+# Least privilege: this workflow only reads the repository
+permissions:
+  contents: read
+
+jobs:
+  conventional-commits:
+    # Bot-created PRs (e.g. Dependabot, prek auto-update) are exempt
+    if: github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check PR title follows Conventional Commits
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._-]+\))?(!)?:[[:space:]]+\S'
+          if ! grep -Eq "$pattern" < <(printf '%s' "$PR_TITLE"); then
+            echo "::error::PR title must follow Conventional Commits (https://www.conventionalcommits.org), e.g. 'feat: add x' or 'fix(client): correct y'. Got: $PR_TITLE"
+            exit 1
+          fi
