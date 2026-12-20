@@ -2,17 +2,16 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from functools import cached_property
 from math import ceil
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar, Self
 
 import jwskate
 import requests
 import requests.auth
 from attrs import asdict, field, frozen
 from binapy import BinaPy
-from typing_extensions import Self
 
 from .enums import AccessTokenTypes
 from .exceptions import UnsupportedTokenTypeError
@@ -191,7 +190,7 @@ class ExpiredIdToken(InvalidIdToken):
     def __init__(self, token: TokenResponse, id_token: IdToken) -> None:
         super().__init__("token is expired", id_token, token)
         self.received = id_token.expires_at
-        self.expected = datetime.now(tz=timezone.utc)
+        self.expected = datetime.now(tz=UTC)
 
 
 class UnsupportedIdTokenAlg(InvalidIdToken):
@@ -306,7 +305,7 @@ class BearerToken(TokenResponse, requests.auth.AuthBase):
 
         """
         if self.expires_at:
-            return datetime.now(tz=timezone.utc) + timedelta(seconds=leeway) > self.expires_at
+            return datetime.now(tz=UTC) + timedelta(seconds=leeway) > self.expires_at
         return None
 
     def authorization_header(self) -> str:
@@ -487,7 +486,7 @@ a `max_age` parameter was included in the authorization request,
 but the ID Token does not contain an `auth_time` claim.
 """
                 raise InvalidIdToken(msg, id_token, self) from None
-            auth_age = datetime.now(tz=timezone.utc) - auth_time
+            auth_age = datetime.now(tz=UTC) - auth_time
             if auth_age.total_seconds() > azr.max_age + auth_time_leeway:
                 msg = f"""
 user authentication happened too far in the past.
@@ -539,7 +538,7 @@ be a maximum of {azr.max_age} sec ago.
     def expires_in(self) -> int | None:
         """Number of seconds until expiration."""
         if self.expires_at:
-            return ceil((self.expires_at - datetime.now(tz=timezone.utc)).total_seconds())
+            return ceil((self.expires_at - datetime.now(tz=UTC)).total_seconds())
         return None
 
     def __getattr__(self, key: str) -> Any:
