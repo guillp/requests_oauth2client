@@ -11,7 +11,7 @@ subclass or replace those classes to support custom features from your applicati
 from __future__ import annotations
 
 from abc import ABC
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any, ClassVar, Generic, TypeVar
 
 import jwskate
@@ -132,7 +132,7 @@ class TokenSerializer(Serializer[BearerToken]):
         args: dict[str, Any] = BinaPy(serialized).decode_from("b64u").decode_from("deflate").parse_from("json")
         expires_at = args.get("expires_at")
         if expires_at:
-            args["expires_at"] = datetime.fromtimestamp(expires_at, tz=timezone.utc)
+            args["expires_at"] = datetime.fromtimestamp(expires_at, tz=UTC)
 
         dpop_key = args.get("dpop_key")
         if dpop_key:

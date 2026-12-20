@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import jwskate
 import pytest
@@ -84,7 +84,7 @@ def test_bearer_token_complete() -> None:
     assert token.expires_in == 180
     assert token.custom_attr == "custom_value"
     assert token.id_token == id_token
-    assert token.expires_at == datetime(year=2021, month=8, day=17, hour=12, minute=53, second=18, tzinfo=timezone.utc)
+    assert token.expires_at == datetime(year=2021, month=8, day=17, hour=12, minute=53, second=18, tzinfo=UTC)
     with pytest.raises(AttributeError):
         token.foo
 
@@ -106,7 +106,7 @@ def test_bearer_token_complete() -> None:
 def test_nearly_expired_token() -> None:
     token = BearerToken(
         access_token="foo",
-        expires_at=datetime(year=2021, month=8, day=17, hour=12, minute=50, second=20, tzinfo=timezone.utc),
+        expires_at=datetime(year=2021, month=8, day=17, hour=12, minute=50, second=20, tzinfo=UTC),
     )
     assert not token.is_expired()
     assert token.is_expired(3)
@@ -116,7 +116,7 @@ def test_nearly_expired_token() -> None:
 def test_recently_expired_token() -> None:
     token = BearerToken(
         access_token="foo",
-        expires_at=datetime(year=2021, month=8, day=17, hour=12, minute=50, second=20, tzinfo=timezone.utc),
+        expires_at=datetime(year=2021, month=8, day=17, hour=12, minute=50, second=20, tzinfo=UTC),
     )
     assert token.is_expired()
     assert token.is_expired(3)
@@ -155,9 +155,9 @@ def test_jwt_iat_exp_nbf() -> None:
     assert isinstance(jwt, SignedJwt)
 
     assert jwt.verify_signature(PUBLIC_JWK, alg="RS256")
-    assert jwt.issued_at == datetime(year=2021, month=8, day=19, hour=14, minute=55, second=28, tzinfo=timezone.utc)
-    assert jwt.expires_at == datetime(year=2021, month=8, day=19, hour=14, minute=56, second=28, tzinfo=timezone.utc)
-    assert jwt.not_before == datetime(year=2021, month=8, day=19, hour=14, minute=54, second=28, tzinfo=timezone.utc)
+    assert jwt.issued_at == datetime(year=2021, month=8, day=19, hour=14, minute=55, second=28, tzinfo=UTC)
+    assert jwt.expires_at == datetime(year=2021, month=8, day=19, hour=14, minute=56, second=28, tzinfo=UTC)
+    assert jwt.not_before == datetime(year=2021, month=8, day=19, hour=14, minute=54, second=28, tzinfo=UTC)
 
     assert jwt.iat == 1629384928
     assert jwt.exp == 1629384988
@@ -194,8 +194,8 @@ def test_id_token() -> None:
     assert id_token.aud == audience
     assert id_token.is_expired()
     assert id_token.is_expired(1000)
-    assert id_token.expires_at == datetime(2021, 8, 17, 12, 50, 20, tzinfo=timezone.utc)
-    assert id_token.issued_at == datetime(2021, 8, 17, 12, 49, 20, tzinfo=timezone.utc)
+    assert id_token.expires_at == datetime(2021, 8, 17, 12, 50, 20, tzinfo=UTC)
+    assert id_token.issued_at == datetime(2021, 8, 17, 12, 49, 20, tzinfo=UTC)
 
 
 def test_invalid_jwt() -> None:
@@ -274,7 +274,7 @@ def test_id_token_attributes() -> None:
     good_id_token = IdToken(Jwt.sign({"azp": "valid", "auth_time": 1725529281}, Jwk.generate(alg="HS256")).value)
     assert isinstance(good_id_token, IdToken)
     assert good_id_token.authorized_party == "valid"
-    assert good_id_token.auth_datetime == datetime(2024, 9, 5, 9, 41, 21, tzinfo=timezone.utc)
+    assert good_id_token.auth_datetime == datetime(2024, 9, 5, 9, 41, 21, tzinfo=UTC)
 
 
 @freeze_time()

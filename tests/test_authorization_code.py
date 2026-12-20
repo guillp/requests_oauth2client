@@ -1,7 +1,7 @@
 import base64
 import hashlib
 import secrets
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import requests
 from freezegun import freeze_time
@@ -107,7 +107,7 @@ def test_authorization_code(
     assert token.access_token == access_token
     assert not token.is_expired()
     assert token.expires_at is not None
-    assert token.expires_at == datetime.now(tz=timezone.utc).replace(microsecond=0) + timedelta(seconds=3600)
+    assert token.expires_at == datetime.now(tz=UTC).replace(microsecond=0) + timedelta(seconds=3600)
 
     assert requests_mock.last_request is not None
     params = parse_url_encoded(requests_mock.last_request.text)
@@ -195,7 +195,7 @@ def test_authorization_code_legacy(
     assert token.access_token == access_token
     assert not token.is_expired()
     assert token.expires_at is not None
-    assert token.expires_at == datetime.now(tz=timezone.utc).replace(microsecond=0) + timedelta(seconds=3600)
+    assert token.expires_at == datetime.now(tz=UTC).replace(microsecond=0) + timedelta(seconds=3600)
 
     assert requests_mock.last_request is not None
     params = parse_url_encoded(requests_mock.last_request.text)

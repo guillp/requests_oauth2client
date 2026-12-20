@@ -12,9 +12,9 @@ from attrs import frozen
 
 if TYPE_CHECKING:
     from types import TracebackType
+    from typing import Self
 
     from requests.cookies import RequestsCookieJar
-    from typing_extensions import Self
 
 
 class InvalidBoolFieldsParam(ValueError):

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import base64
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from posixpath import join
 from typing import TYPE_CHECKING
 from urllib.parse import parse_qs
@@ -49,7 +49,13 @@ def client_secret_basic_auth_validator(req: _RequestObjectProxy, *, client_id: s
 
 
 def client_secret_jwt_auth_validator(
-    req: _RequestObjectProxy, *, client_id: str, client_secret: str, endpoint: str, validity_window: int = 60
+    req: _RequestObjectProxy,
+    *,
+    client_id: str,
+    client_secret: str,
+    endpoint: str,
+    audience: str | None = None,
+    validity_window: int = 60,
 ) -> None:
     params = parse_url_encoded(req.text)
     assert params.get("client_id") == client_id
@@ -60,11 +66,11 @@ def client_secret_jwt_auth_validator(
     assert isinstance(jwt, SignedJwt), "client_assertion is not a SignedJwt"
     jwt.verify_signature(jwk, alg="HS256")
     claims = jwt.claims
-    now = int(datetime.now(tz=timezone.utc).timestamp())
+    now = int(datetime.now(tz=UTC).timestamp())
     assert claims["iat"] in (now - 1, now), "unexpected iat"
     assert claims["exp"] == claims["iat"] + validity_window, "unexpected exp"
     assert claims["iss"] == client_id
-    assert claims["aud"] == endpoint
+    assert claims["aud"] == (audience or endpoint)
     assert "jti" in claims
     assert claims["sub"] == client_id
     assert jwt.typ == "client-authentication+jwt"
@@ -88,7 +94,7 @@ def private_key_jwt_auth_validator(
     assert isinstance(jwt, SignedJwt), "client_assertion is not a SignedJwt"
     jwt.verify_signature(public_jwk)
     claims = jwt.claims
-    now = int(datetime.now(timezone.utc).timestamp())
+    now = int(datetime.now(UTC).timestamp())
     assert claims["iat"] in (now - 1, now), "unexpected iat"
     assert claims["exp"] == claims["iat"] + validity_window, "unexpected exp"
     assert claims["iss"] == client_id
