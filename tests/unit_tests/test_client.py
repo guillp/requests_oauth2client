@@ -1051,6 +1051,28 @@ def test_introspection_jwt_response_invalid(
     with pytest.raises(UnknownIntrospectionError):
         client.introspect_token("access_token", jwt_response=True)
 
+    requests_mock.post(
+        introspection_endpoint,
+        text="a.b.c",
+        headers={"Content-Type": "application/token-introspection+jwt"},
+    )
+    with pytest.raises(UnknownIntrospectionError):
+        client.introspect_token("access_token", jwt_response=True)
+
+    jwt_without_claim = Jwt.sign(
+        claims={"iss": issuer, "aud": "https://rs.example.com", "iat": int(datetime.now(tz=UTC).timestamp())},
+        key=private_jwk,
+        alg="RS256",
+        typ="token-introspection+jwt",
+    )
+    requests_mock.post(
+        introspection_endpoint,
+        text=str(jwt_without_claim),
+        headers={"Content-Type": "application/token-introspection+jwt"},
+    )
+    with pytest.raises(UnknownIntrospectionError):
+        client.introspect_token("access_token", jwt_response=True)
+
 
 def test_introspection_unknown_error(
     requests_mock: RequestsMocker,
