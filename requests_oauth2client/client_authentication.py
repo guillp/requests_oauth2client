@@ -495,7 +495,7 @@ class UnsupportedClientCredentials(TypeError, ValueError):
     """Raised when unsupported client credentials are provided."""
 
 
-def client_auth_factory(
+def client_auth_factory(  # noqa: C901
     auth: requests.auth.AuthBase | tuple[str, str] | tuple[str, Jwk] | tuple[str, dict[str, Any]] | str | None,
     *,
     client_id: str | None = None,
@@ -568,15 +568,6 @@ or use `client_id` and one of `client_secret` or `private_key`.
     if client_secret is None:
         return PublicApp(str(client_id))
 
-    return _secret_auth_handler(str(client_id), str(client_secret), audience, default_auth_handler)
-
-
-def _secret_auth_handler(
-    client_id: str,
-    client_secret: str,
-    audience: str | None,
-    default_auth_handler: type[ClientSecretPost | ClientSecretBasic | ClientSecretJwt],
-) -> requests.auth.AuthBase:
     if default_auth_handler is ClientSecretJwt and audience is not None:
-        return ClientSecretJwt(client_id, client_secret, aud=audience)
-    return default_auth_handler(client_id, client_secret)
+        return ClientSecretJwt(str(client_id), str(client_secret), aud=audience)
+    return default_auth_handler(str(client_id), str(client_secret))
