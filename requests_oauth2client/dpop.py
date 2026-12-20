@@ -3,16 +3,16 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from functools import cached_property
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar, Self
 from uuid import uuid4
 
 import jwskate
 from attrs import define, field, frozen, setters
 from binapy import BinaPy
 from requests import codes
-from typing_extensions import Self, override
+from typing_extensions import override
 from yarl import URL
 
 from .enums import AccessTokenTypes, JwtTypes
@@ -438,7 +438,7 @@ def validate_dpop_proof(  # noqa: C901, PLR0915
 
     if proof_jwt.issued_at is None:
         raise InvalidDPoPProof(proof, "a Issued At (iat) claim is missing.")
-    now = datetime.now(tz=timezone.utc)
+    now = datetime.now(tz=UTC)
     if not now - timedelta(seconds=leeway) < proof_jwt.issued_at < now + timedelta(seconds=leeway):
         msg = (
             "Issued At timestamp (iat) is too far away in the past or future"
