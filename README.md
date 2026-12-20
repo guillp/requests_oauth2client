@@ -25,6 +25,7 @@ It also supports:
 - [OpenID Connect 1.0](https://openid.net/specs/openid-connect-core-1_0.html)
 - [PKCE](https://www.rfc-editor.org/rfc/rfc7636.html)
 - [Client Assertions](https://www.rfc-editor.org/rfc/rfc7523.html#section-2.2)
+- [RFC 10070](https://www.rfc-editor.org/rfc/rfc10070.html) (Updates to OAuth 2.0 JWT Client Authentication)
 - [Token Revocation](https://www.rfc-editor.org/rfc/rfc7009.html)
   and [Introspection](https://www.rfc-editor.org/rfc/rfc7662.html)
 - [Resource Indicators](https://www.rfc-editor.org/rfc/rfc8707.html)
