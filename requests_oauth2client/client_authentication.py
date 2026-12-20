@@ -9,7 +9,7 @@ used Client Authentication Methods.
 from __future__ import annotations
 
 import warnings
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs
 from uuid import uuid4
@@ -278,7 +278,7 @@ class ClientSecretJwt(BaseClientAssertionAuthenticationMethod):
             a Client Assertion, as `str`.
 
         """
-        iat = int(datetime.now(tz=timezone.utc).timestamp())
+        iat = int(datetime.now(tz=UTC).timestamp())
         exp = iat + self.lifetime
         jti = str(self.jti_gen())
 
@@ -409,7 +409,7 @@ class PrivateKeyJwt(BaseClientAssertionAuthenticationMethod):
             a Client Assertion.
 
         """
-        iat = int(datetime.now(tz=timezone.utc).timestamp())
+        iat = int(datetime.now(tz=UTC).timestamp())
         exp = iat + self.lifetime
         jti = str(self.jti_gen())
 

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -34,7 +34,7 @@ def test_accepts_expires_in(expires_in: int | str) -> None:
     def foo(expires_at: datetime | None = None) -> datetime | None:
         return expires_at
 
-    now = datetime.now(tz=timezone.utc)
+    now = datetime.now(tz=UTC)
     assert foo(expires_at=now) == now
     assert foo(now) == now
     assert isinstance(foo(expires_in=expires_in), datetime)

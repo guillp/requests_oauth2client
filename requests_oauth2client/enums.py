@@ -6,12 +6,7 @@ Most are taken from https://www.iana.org/assignments/oauth-parameters/oauth-para
 
 from __future__ import annotations
 
-import sys
-
-if sys.version_info >= (3, 11):  # pragma: no cover
-    from enum import StrEnum
-else:  # pragma: no cover
-    from backports.strenum import StrEnum
+from enum import StrEnum
 
 
 class AccessTokenTypes(StrEnum):
