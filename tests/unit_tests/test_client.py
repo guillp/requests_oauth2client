@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import secrets
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -949,7 +949,7 @@ def _make_jwt_introspection_response(
     typ: str = "token-introspection+jwt",
     iss: str | None = None,
 ) -> str:
-    iat = int(datetime.now(tz=timezone.utc).timestamp())
+    iat = int(datetime.now(tz=UTC).timestamp())
     jwt = Jwt.sign(
         claims={
             "iss": iss or issuer,
@@ -1133,7 +1133,7 @@ def test_pushed_authorization_request(
     assert isinstance(razr, RequestUriParameterAuthorizationRequest)
     assert razr.request_uri == request_uri
     assert isinstance(razr.expires_at, datetime)
-    assert datetime.now(tz=timezone.utc) - timedelta(seconds=2) < razr.expires_at - timedelta(seconds=expires_in)
+    assert datetime.now(tz=UTC) - timedelta(seconds=2) < razr.expires_at - timedelta(seconds=expires_in)
 
     assert requests_mock.last_request is not None
 

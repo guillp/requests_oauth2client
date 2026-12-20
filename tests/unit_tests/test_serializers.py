@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from freezegun.api import FrozenDateTimeFactory
@@ -32,7 +32,7 @@ def test_token_serializer(token: BearerToken, freezer: FrozenDateTimeFactory) ->
     freezer.move_to("2024-08-01")
     serializer = TokenSerializer()
     candidate = serializer.dumps(token)
-    freezer.move_to(datetime.now(tz=timezone.utc) + timedelta(days=365))
+    freezer.move_to(datetime.now(tz=UTC) + timedelta(days=365))
     assert serializer.loads(candidate) == token
 
 

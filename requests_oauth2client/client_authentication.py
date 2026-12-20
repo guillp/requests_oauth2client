@@ -9,7 +9,7 @@ used Client Authentication Methods.
 from __future__ import annotations
 
 import warnings
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs
 from uuid import uuid4
@@ -203,7 +203,18 @@ class BaseClientAssertionAuthenticationMethod(BaseClientAuthenticationMethod):
 
         """
         r = super().__call__(r)
-        audience = self.aud or r.url
+        audience: str | None
+        if self.aud is not None:
+            audience = self.aud
+        else:
+            audience = r.url
+            warnings.warn(
+                "No audience (`aud`) provided for the client assertion."
+                " The target endpoint URL will be used as audience."
+                " As per RFC 10070, the AS Issuer identifier should be used as the sole `aud` value instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
         if audience is None:
             raise InvalidRequestForClientAuthentication(r)  # pragma: no cover
         params = (
@@ -232,7 +243,9 @@ class ClientSecretJwt(BaseClientAssertionAuthenticationMethod):
         alg: the alg to use to sign generated Client Assertions.
         lifetime: the lifetime to use for generated Client Assertions.
         jti_gen: a function to generate JWT Token Ids (`jti`) for generated Client Assertions.
-        aud: the audience value to use. If `None` (default), the endpoint URL will be used.
+        aud: the audience value to use. If `None` (default), the endpoint URL will be used, but as per
+            [RFC 10070](https://www.rfc-editor.org/rfc/rfc10070.html), the AS Issuer identifier should be
+            used as the sole `aud` value instead.
 
     Example:
         ```python
@@ -256,6 +269,15 @@ class ClientSecretJwt(BaseClientAssertionAuthenticationMethod):
         aud: str | None = None,
         typ: str = JwtTypes.CLIENT_AUTHENTICATION_JWT,
     ) -> None:
+        if aud is None:
+            warnings.warn(
+                "No audience (`aud`) provided for `ClientSecretJwt` authentication method."
+                " The target endpoint URL will be used as audience."
+                " It is recommended to provide the AS Issuer identifier as `aud` value,"
+                " as required by RFC 10070.",
+                stacklevel=2,
+            )
+
         self.__attrs_init__(
             client_id=client_id,
             client_secret=client_secret,
@@ -278,7 +300,7 @@ class ClientSecretJwt(BaseClientAssertionAuthenticationMethod):
             a Client Assertion, as `str`.
 
         """
-        iat = int(datetime.now(tz=timezone.utc).timestamp())
+        iat = int(datetime.now(tz=UTC).timestamp())
         exp = iat + self.lifetime
         jti = str(self.jti_gen())
 
@@ -333,7 +355,9 @@ class PrivateKeyJwt(BaseClientAssertionAuthenticationMethod):
         alg: the alg to use to sign generated Client Assertions.
         lifetime: the lifetime to use for generated Client Assertions.
         jti_gen: a function to generate JWT Token Ids (`jti`) for generated Client Assertions.
-        aud: the audience value to use. If `None` (default), the endpoint URL will be used.
+        aud: the audience value to use. If `None` (default), the endpoint URL will be used, but as per
+            [RFC 10070](https://www.rfc-editor.org/rfc/rfc10070.html), the AS Issuer identifier should be
+            used as the sole `aud` value instead.
 
     Example:
         ```python
@@ -409,7 +433,7 @@ class PrivateKeyJwt(BaseClientAssertionAuthenticationMethod):
             a Client Assertion.
 
         """
-        iat = int(datetime.now(tz=timezone.utc).timestamp())
+        iat = int(datetime.now(tz=UTC).timestamp())
         exp = iat + self.lifetime
         jti = str(self.jti_gen())
 
@@ -471,7 +495,7 @@ class UnsupportedClientCredentials(TypeError, ValueError):
     """Raised when unsupported client credentials are provided."""
 
 
-def client_auth_factory(
+def client_auth_factory(  # noqa: C901
     auth: requests.auth.AuthBase | tuple[str, str] | tuple[str, Jwk] | tuple[str, dict[str, Any]] | str | None,
     *,
     client_id: str | None = None,
@@ -544,4 +568,6 @@ or use `client_id` and one of `client_secret` or `private_key`.
     if client_secret is None:
         return PublicApp(str(client_id))
 
+    if default_auth_handler is ClientSecretJwt and audience is not None:
+        return ClientSecretJwt(str(client_id), str(client_secret), aud=audience)
     return default_auth_handler(str(client_id), str(client_secret))

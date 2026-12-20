@@ -6,7 +6,7 @@ they end up in debug logs, tracebacks and error reporting tools.
 
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 import requests
@@ -63,7 +63,7 @@ def test_private_key_jwt_repr_does_not_leak_private_key() -> None:
 def test_bearer_token_repr_does_not_leak_tokens() -> None:
     token = BearerToken(
         access_token=ACCESS_TOKEN,
-        expires_at=datetime.now(tz=timezone.utc) + timedelta(minutes=10),
+        expires_at=datetime.now(tz=UTC) + timedelta(minutes=10),
         refresh_token=REFRESH_TOKEN,
     )
     repr_ = repr(token)
@@ -74,7 +74,7 @@ def test_bearer_token_repr_does_not_leak_tokens() -> None:
 def test_expired_access_token_message_does_not_leak_token() -> None:
     token = BearerToken(
         access_token=ACCESS_TOKEN,
-        expires_at=datetime.now(tz=timezone.utc) - timedelta(minutes=1),
+        expires_at=datetime.now(tz=UTC) - timedelta(minutes=1),
     )
     with pytest.raises(ExpiredAccessToken) as excinfo:
         requests.post("https://client.local/test", auth=token)
