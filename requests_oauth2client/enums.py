@@ -88,3 +88,4 @@ class JwtTypes(StrEnum):
 
     CLIENT_AUTHENTICATION_JWT = "client-authentication+jwt"
     DPOP_PROOF_JWT = "dpop+jwt"
+    TOKEN_INTROSPECTION_JWT = "token-introspection+jwt"
