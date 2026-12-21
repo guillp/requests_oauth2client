@@ -1,17 +1,13 @@
-name: Tests
+name: dev workflow
 
 permissions:
   contents: read
 
 on:
   push:
-    branches:
-      - main
+    branches: [main, release]
   pull_request:
-    types:
-      - opened
-      - synchronize
-      - reopened
+    branches: [main, release]
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
