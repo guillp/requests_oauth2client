@@ -1,13 +1,29 @@
 """Implements Metadata discovery documents URLS.
 
-This is as defined in [RFC8615](https://datatracker.ietf.org/doc/html/rfc8615) and [OpenID Connect
+This is as defined in [RFC8615](https://datatracker.ietf.org/doc/html/rfc8615),
+[RFC8414](https://datatracker.ietf.org/doc/html/rfc8414),
+[RFC9728](https://datatracker.ietf.org/doc/html/rfc9728) and [OpenID Connect
 Discovery 1.0](https://openid.net/specs/openid-connect-discovery-1_0.html#ProviderMetadata).
 
 """
 
+from __future__ import annotations
+
 from posixpath import join
+from typing import TYPE_CHECKING, Any
 
 from yarl import URL
+
+if TYPE_CHECKING:
+    import requests
+
+
+class InvalidProtectedResourceMetadata(ValueError):
+    """Raised when a Protected Resource Metadata document is invalid."""
+
+    def __init__(self, message: str, metadata: dict[str, Any]) -> None:
+        super().__init__(f"Invalid protected resource metadata document: {message}")
+        self.metadata = metadata
 
 
 def well_known_uri(origin: str, name: str, *, at_root: bool = True) -> str:
@@ -73,3 +89,65 @@ def oauth2_discovery_document_url(issuer: str) -> str:
 
     """
     return well_known_uri(issuer, "oauth-authorization-server", at_root=True)
+
+
+def protected_resource_metadata_document_url(resource: str) -> str:
+    """Construct the standardised Protected Resource Metadata document url for a given `resource`.
+
+    Given a protected resource identifier, returns the standardised URL where its metadata can be
+    retrieved, as specified in [RFC9728](https://datatracker.ietf.org/doc/html/rfc9728#section-3).
+
+    Args:
+        resource: a protected resource identifier (an `https` URL without fragment).
+
+    Returns:
+        the standardised protected resource metadata document URL. Note that no attempt to fetch
+        this document is made.
+
+    """
+    url = URL(resource)
+    path = url.path.lstrip("/")
+    well_known_path = (
+        join(".well-known", "oauth-protected-resource", path)
+        if path
+        else join(".well-known", "oauth-protected-resource")
+    )
+    return str(url.with_path(well_known_path))
+
+
+def fetch_protected_resource_metadata(session: requests.Session, resource: str, *, timeout: int = 10) -> dict[str, Any]:
+    """Fetch and validate the Protected Resource Metadata document for a given `resource`.
+
+    The metadata document is retrieved from the URL built by
+    [protected_resource_metadata_document_url()][requests_oauth2client.discovery.protected_resource_metadata_document_url],
+    as specified in [RFC9728](https://datatracker.ietf.org/doc/html/rfc9728#section-3).
+
+    The `resource` metadata parameter value MUST be identical to the `resource` identifier used to
+    build the metadata URL; if it is not, an error is raised.
+
+    Args:
+        session: the [requests.Session][] to use to fetch the metadata document.
+        resource: a protected resource identifier (an `https` URL without fragment).
+        timeout: a timeout value for the call.
+
+    Returns:
+        the protected resource metadata document, as a `dict`.
+
+    Raises:
+        InvalidProtectedResourceMetadata: if the `resource` metadata value does not match the
+            requested resource identifier.
+        requests.HTTPError: if an error happens while fetching the document.
+
+    """
+    url = URL(resource)
+    if url.scheme != "https" or url.fragment:
+        msg = f"resource identifier must be an https URL without fragment: {resource}"
+        raise InvalidProtectedResourceMetadata(msg, {})
+    metadata_url = protected_resource_metadata_document_url(resource)
+    response = session.get(metadata_url, timeout=timeout)
+    response.raise_for_status()
+    metadata: dict[str, Any] = response.json()
+    if metadata.get("resource") != resource:
+        msg = f"received '{metadata.get('resource')}', expected '{resource}'"
+        raise InvalidProtectedResourceMetadata(msg, metadata)
+    return metadata
