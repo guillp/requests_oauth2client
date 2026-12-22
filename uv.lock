@@ -2156,7 +2156,7 @@ wheels = [
 
 [[package]]
 name = "virtualenv"
-version = "21.16.0"
+version = "21.17.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "distlib" },
@@ -2165,9 +2165,9 @@ dependencies = [
     { name = "platformdirs" },
     { name = "python-discovery" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/9e/6c/e31a792707522130d4952a6a02c685514a31aee339bb88537badb39b021b/virtualenv-21.16.0.tar.gz", hash = "sha256:7a8d8b57159e6db1079a22a0e18fde320ff542a007dabe14737eb9e3d3d232fc", size = 3057716, upload-time = "2026-12-05T04:35:36.407Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f3/e6/d81ef0a04c9454a33aa5bed212a3703a0f6029468b3504ed9d85357e6eae/virtualenv-21.17.2.tar.gz", hash = "sha256:705728cafe7709f4bf40c59fe5d59d30e7c8defc546ae04a331b8a5222979c6b", size = 3062985, upload-time = "2026-12-10T00:58:46.552Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/54/9e/8fdc6e0fcd22b79a51f527651db33235c377fb0e56f7f0c465da57aca472/virtualenv-21.16.0-py3-none-any.whl", hash = "sha256:99bff8fa0105f9a18ce53d2e5e64c9c5a9014c085df3789634f794e347677623", size = 3010829, upload-time = "2026-12-05T04:35:34.37Z" },
+    { url = "https://files.pythonhosted.org/packages/60/ec/b2a9f61078729010fe5860ca216859a36953d85f168a5fdd02d3d4e06586/virtualenv-21.17.2-py3-none-any.whl", hash = "sha256:46493914561ad7a720c18c34f0180718ce8ad6cec8b52919f4097380cb9af6bf", size = 3012345, upload-time = "2026-12-10T00:58:44.54Z" },
 ]
 
 [[package]]
