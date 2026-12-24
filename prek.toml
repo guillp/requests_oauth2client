@@ -94,6 +94,26 @@ hooks = [
 ]
 
 [[repos]]
+repo = "https://github.com/jdx/jactionlint"
+rev = "a802612e0846e690cda57bfdd3113b53cf4683a2"  # frozen: v2.7.2
+hooks = [
+  {
+    id = "jactionlint",
+    name = "🐙 GitHub Actions · jactionlint · Lint workflow files"
+  }
+]
+
+[[repos]]
+repo = "https://github.com/zizmorcore/zizmor-pre-commit"
+rev = "c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8"  # frozen: v1.33.1
+hooks = [
+  {
+    id = "zizmor",
+    name = "🔒 GitHub Actions · zizmor · Security audit workflow files"
+  }
+]
+
+[[repos]]
 repo = "https://github.com/rvben/rumdl-pre-commit"
 rev = "1f6f8de598174a974d62541e46694dfa52d6b563"  # frozen: v0.4.3
 hooks = [
