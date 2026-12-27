@@ -73,7 +73,7 @@ Here's how to set up `requests_oauth2client` for local development.
 Now you can make your changes locally.
 
 1. When you're done making changes, check that your changes pass the tests, including testing other Python versions,
-   with tox:
+    with tox:
 
     ```bash
     tox
@@ -95,10 +95,10 @@ Before you submit a pull request, check that it meets these guidelines:
 
 1. The pull request should include tests.
 1. If the pull request adds functionality, the docs should be updated.
-   Put your new functionality into a function with a docstring, and add the feature to the list in README.md.
+    Put your new functionality into a function with a docstring, and add the feature to the list in README.md.
 1. The pull request should work for Python 3.11+ and for PyPy.
-   Check <https://github.com/guillp/requests_oauth2client/actions> and make sure that the tests pass
-   for all supported Python versions.
+    Check <https://github.com/guillp/requests_oauth2client/actions> and make sure that the tests pass
+    for all supported Python versions.
 
 ## Tips
 

@@ -213,6 +213,11 @@ style = "backtick"
 style = "fixed"
 indent = 4
 
+[tool.rumdl.MD077]
+# Require every continuation line to align to its item's content column.
+# Flags tight lazy continuation that the default "any" style accepts.
+style = "aligned"
+
 [tool.rumdl.MD060]
 # Align table columns visually for readability.
 style = "aligned"
