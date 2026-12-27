@@ -53,7 +53,7 @@ Here's how to set up `requests_oauth2client` for local development.
 1. Clone your fork locally
 
    ```bash
-   git clone https://github.com/<your_github_username_here>/requests_oauth2client.git
+   git clone "https://github.com/<your_github_username_here>/requests_oauth2client.git"
    ```
 
 1. Ensure [uv](https://docs.astral.sh/uv/) is installed.

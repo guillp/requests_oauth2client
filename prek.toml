@@ -121,7 +121,7 @@ hooks = [
     id = "rumdl",
     name = "📝 Markdown · Format markdown",
     args = ["--fix"],
-    additional_dependencies = ["ruff==0.17.8"]
+    additional_dependencies = ["ruff==0.17.8", "shfmt-py"]
   }
 ]
 
