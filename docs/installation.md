@@ -4,8 +4,8 @@
 
 To install requests_oauth2client, run this command in your terminal:
 
-```bash
-pip install requests_oauth2client
+```console
+$ pip install requests_oauth2client
 ```
 
 This is the preferred method to install requests_oauth2client, as it will always install the most recent stable release.
@@ -14,24 +14,24 @@ If you don't have [pip] installed, this [Python installation guide] can guide yo
 
 ## From source
 
-The source for requests_oauth2client can be downloaded from the [Github repo].
+The source for requests_oauth2client can be downloaded from the [GitHub repo].
 
 You can either clone the public repository:
 
-```bash
-git clone git://github.com/guillp/requests_oauth2client
+```console
+$ git clone https://github.com/guillp/requests_oauth2client.git
 ```
 
 Or download the [tarball]:
 
-```bash
-curl -OJL https://github.com/guillp/requests_oauth2client/tarball/main
+```console
+$ curl -OJL https://github.com/guillp/requests_oauth2client/tarball/main
 ```
 
 Once you have a copy of the source, you can install it with:
 
-```bash
-pip install .
+```console
+$ pip install .
 ```
 
 [github repo]: https://github.com/guillp/requests_oauth2client
