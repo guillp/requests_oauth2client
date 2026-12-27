@@ -12,6 +12,7 @@ nav:
   - Contributing: contributing.md
 theme:
   name: material
+  variant: classic
   language: en
   #logo: assets/logo.png
   palette:
@@ -25,9 +26,6 @@ theme:
     - content.code.copy
     - content.action.view
 markdown_extensions:
-  - pymdownx.emoji:
-      emoji_index: !!python/name:material.extensions.emoji.twemoji
-      emoji_generator: !!python/name:material.extensions.emoji.to_svg
   - pymdownx.critic
   - pymdownx.caret
   - pymdownx.mark
