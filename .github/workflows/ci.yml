@@ -59,7 +59,7 @@ jobs:
         run: uv run --frozen --group test pytest --cov=requests_oauth2client --cov-append --cov-report=xml --cov-report term-missing
 
       - name: Build documentation
-        run: uv run --frozen --group doc mkdocs build --strict
+        run: uv run --frozen --group doc zensical build
 
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
         with:
