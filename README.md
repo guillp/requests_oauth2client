@@ -16,7 +16,7 @@ based on the following grants:
 - [Device Authorization](https://www.rfc-editor.org/rfc/rfc8628.html)
 - [Resource Owner Password](https://www.rfc-editor.org/rfc/rfc6749#section-4.3)
 - [CIBA](https://openid.net/specs/openid-client-initiated-backchannel-authentication-core-1_0.html)
-  (Client-Initiated BackChannel Authentication)
+    (Client-Initiated BackChannel Authentication)
 
 Additional grant types are easy to add if needed.
 
@@ -27,7 +27,7 @@ It also supports:
 - [Client Assertions](https://www.rfc-editor.org/rfc/rfc7523.html#section-2.2)
 - [RFC 10070](https://www.rfc-editor.org/rfc/rfc10070.html) (Updates to OAuth 2.0 JWT Client Authentication)
 - [Token Revocation](https://www.rfc-editor.org/rfc/rfc7009.html)
-  and [Introspection](https://www.rfc-editor.org/rfc/rfc7662.html)
+    and [Introspection](https://www.rfc-editor.org/rfc/rfc7662.html)
 - [Resource Indicators](https://www.rfc-editor.org/rfc/rfc8707.html)
 - [JWT-secured Authorization Requests](https://datatracker.ietf.org/doc/rfc9101/) (JAR)
 - [Pushed Authorization Requests](https://datatracker.ietf.org/doc/rfc9126/) (PAR)
@@ -58,28 +58,28 @@ Please note that despite the name, this library has no relationship with Google
 - [Documentation](#documentation)
 - [Installation](#installation)
 - [Usage](#usage)
-  - [Calling APIs with Access Tokens](#calling-apis-with-access-tokens)
-  - [Using an OAuth2Client](#using-an-oauth2client)
-  - [Obtaining tokens](#obtaining-tokens)
-    - [Client Credentials grant](#client-credentials-grant)
-    - [Authorization Code Grant](#authorization-code-grant)
-    - [Refreshing tokens](#refreshing-tokens)
-    - [JWT Bearer grant](#jwt-bearer-grant)
-    - [Resource Owner Password grant](#resource-owner-password-grant)
-    - [Device Authorization Grant](#device-authorization-grant)
-    - [Client-Initiated BackChannel Authentication (CIBA)](#client-initiated-backchannel-authentication-ciba)
-    - [Token Exchange](#token-exchange)
-  - [Supported Client Authentication Methods](#supported-client-authentication-methods)
-  - [Token Revocation](#token-revocation)
-  - [Token Introspection](#token-introspection)
-  - [UserInfo Requests](#userinfo-requests)
-  - [Initializing an OAuth2Client from a discovery document](#initializing-an-oauth2client-from-a-discovery-document)
-  - [Using DPoP](#using-dpop)
-  - [Specialized API Client](#specialized-api-client)
-  - [Token and Authorization Requests serialization](#token-and-authorization-requests-serialization)
-  - [Flask integration](#flask-integration)
-  - [Error handling](#error-handling)
-  - [Vendor-Specific clients](#vendor-specific-clients)
+    - [Calling APIs with Access Tokens](#calling-apis-with-access-tokens)
+    - [Using an OAuth2Client](#using-an-oauth2client)
+    - [Obtaining tokens](#obtaining-tokens)
+        - [Client Credentials grant](#client-credentials-grant)
+        - [Authorization Code Grant](#authorization-code-grant)
+        - [Refreshing tokens](#refreshing-tokens)
+        - [JWT Bearer grant](#jwt-bearer-grant)
+        - [Resource Owner Password grant](#resource-owner-password-grant)
+        - [Device Authorization Grant](#device-authorization-grant)
+        - [Client-Initiated BackChannel Authentication (CIBA)](#client-initiated-backchannel-authentication-ciba)
+        - [Token Exchange](#token-exchange)
+    - [Supported Client Authentication Methods](#supported-client-authentication-methods)
+    - [Token Revocation](#token-revocation)
+    - [Token Introspection](#token-introspection)
+    - [UserInfo Requests](#userinfo-requests)
+    - [Initializing an OAuth2Client from a discovery document](#initializing-an-oauth2client-from-a-discovery-document)
+    - [Using DPoP](#using-dpop)
+    - [Specialized API Client](#specialized-api-client)
+    - [Token and Authorization Requests serialization](#token-and-authorization-requests-serialization)
+    - [Flask integration](#flask-integration)
+    - [Error handling](#error-handling)
+    - [Vendor-Specific clients](#vendor-specific-clients)
 
 ## Documentation
 
@@ -192,12 +192,12 @@ These methods directly return a [BearerToken] if the request is successful, or r
 It will also:
 
 - Keep track of the Access Token expiration date (based on the `expires_in` hint as returned by the AS).
-  This date is accessible with the `expires_at` attribute.
+    This date is accessible with the `expires_at` attribute.
 - Contain the Refresh Token, if returned by the AS, accessible with the `refresh_token` attribute.
 - Contain the ID Token, if returned by the AS, accessible with the `id_token` attribute
-  (typically available when using the Authorization Code flow).
+    (typically available when using the Authorization Code flow).
 - Keep track of other associated metadata as well, also accessible as attributes with the same name:
-  `token.custom_attr`, or with subscription syntax `token["my.custom.attr"]`.
+    `token.custom_attr`, or with subscription syntax `token["my.custom.attr"]`.
 
 You can create such a [BearerToken] yourself if needed:
 
@@ -231,9 +231,9 @@ Using [OAuth2Client] directly is useful for testing or debugging OAuth 2.x flows
 but it may not be suitable for actual applications where tokens must be obtained, used during their lifetime,
 then obtained again or refreshed once they are expired.
 `requests_oauth2client` contains several [requests][] compatible Auth Handlers (as subclasses of
-[requests.auth.AuthBase](https://requests.readthedocs.io/en/latest/user/advanced/#custom-authentication)), that will
-take care of obtaining tokens when required, then will cache those tokens until they are expired, and will obtain new
-ones (or refresh them, when possible), once the initial token is expired.
+[requests.auth.AuthBase](https://requests.readthedocs.io/en/latest/user/advanced/#custom-authentication)),
+that will take care of obtaining tokens when required, then will cache those tokens until they are expired,
+and will obtain new ones (or refresh them, when possible), once the initial token is expired.
 Those are best used with a [requests.Session][], or an [ApiClient],
 which is a wrapper around [requests.Session][] with a few enhancements as described below.
 
@@ -325,12 +325,12 @@ Obtaining tokens using the Authorization code grant is made in 3 steps:
 
 1. your application must open a specific url called the *Authentication Request* in a browser.
 1. your application must obtain and validate the *Authorization Response*,
-   which is a redirection back to your application that contains an *Authorization Code* as parameter.
-   This redirect back (often called "callback") is initiated by the Authorization Server
-   after any necessary interaction with the user is complete
-   (Registration, Login, Profile completion, Multi-Factor Authentication, Authorization, Consent, etc.)
+    which is a redirection back to your application that contains an *Authorization Code* as parameter.
+    This redirect back (often called "callback") is initiated by the Authorization Server
+    after any necessary interaction with the user is complete
+    (Registration, Login, Profile completion, Multi-Factor Authentication, Authorization, Consent, etc.)
 1. your application must then exchange this Authorization Code for an *Access Token*,
-   with a request to the Token Endpoint.
+    with a request to the Token Endpoint.
 
 Using an [OAuth2Client] will help you with all those steps, as described below.
 
@@ -340,9 +340,9 @@ To be able to use the Authorization Code grant, you need 2 (optionally 3) URIs:
 
 - the URL for Authorization Endpoint, which is the url where you must send your Authorization Requests
 - the Redirect URI, which is the url pointing to your application,
-  where the Authorization Server will reply with Authorization Response
-- optionally, the issuer identifier, if your
-  AS uses [Issuer Identification](https://www.rfc-editor.org/rfc/rfc9207.html).
+    where the Authorization Server will reply with Authorization Response
+- optionally, the issuer identifier,
+    if your AS uses [Issuer Identification](https://www.rfc-editor.org/rfc/rfc9207.html).
 
 You can declare those URIs when initializing your [OAuth2Client] instance,
 or you can [use the AS discovery endpoint](#initializing-an-oauth2client-from-a-discovery-document) to initialize those
@@ -904,11 +904,11 @@ as `revocation_endpoint` parameter.
 The available methods for revoking tokens are:
 
 - [revoke_token()](https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.client.OAuth2Client.revoke_token):
-  Revokes a token by providing the token value and an optional token_type_hint.
+    Revokes a token by providing the token value and an optional token_type_hint.
 - [revoke_access_token()](https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.client.OAuth2Client.revoke_access_token):
-  Revokes an access token by providing the token value.
+    Revokes an access token by providing the token value.
 - [revoke_refresh_token()](https://guillp.github.io/requests_oauth2client/api/#requests_oauth2client.client.OAuth2Client.revoke_refresh_token):
-  Revokes a refresh token by providing the token value.
+    Revokes a refresh token by providing the token value.
 
 Here is an example of how to use these methods:
 
@@ -1203,32 +1203,31 @@ response = requests.get(
 )
 ```
 
-Assuming that both the Authorization Server (at `https://as.local`) and the Resource Server
-(at `https://my.api.local`)
-require the use of `DPoP` nonces, then at least 4 different requests are sent
-as a result of the `requests.get()` call above:
+Assuming that both the Authorization Server (at `https://as.local`)
+and the Resource Server (at `https://my.api.local`) require the use of `DPoP` nonces,
+then at least 4 different requests are sent as a result of the `requests.get()` call above:
 
 1. The first request is to get a token from the Authorization Server,
-   here using a *Client Credentials* grant and including a DPoP proof.
-   DPoP also works with all other grant types.
-   That first request does not include a nonce.
-   Since the AS requires a DPoP nonce,
-   it replies to that request with an `error=use_dpop_nonce` flag and a generated DPoP nonce.
+    here using a *Client Credentials* grant and including a DPoP proof.
+    DPoP also works with all other grant types.
+    That first request does not include a nonce.
+    Since the AS requires a DPoP nonce,
+    it replies to that request with an `error=use_dpop_nonce` flag and a generated DPoP nonce.
 
 1. Second request is automatically sent to the AS,
-   this time with a DPoP proof that contains the nonce provided by the AS.
-   As a result, the AS returns a DPoP token.
+    this time with a DPoP proof that contains the nonce provided by the AS.
+    As a result, the AS returns a DPoP token.
 
 1. Third request is sent to the target API, with the DPoP token obtained at step 2,
-   and a DPoP proof that does not yet contain a `nonce`.
-   The response from this call is a `401` with at least these 2 response headers:
+    and a DPoP proof that does not yet contain a `nonce`.
+    The response from this call is a `401` with at least these 2 response headers:
 
-   - a `WWW-Authenticate: DPoP error="use_dpop_nonce"` header, indicating that a DPoP `nonce` is requested,
-   - and a `DPoP-Nonce` header containing the `nonce` to use.
+    - a `WWW-Authenticate: DPoP error="use_dpop_nonce"` header, indicating that a DPoP `nonce` is requested,
+    - and a `DPoP-Nonce` header containing the `nonce` to use.
 
 1. a request is sent again to the target API,
-   this time with a DPoP proof that contains the RS provided `nonce` obtained at step 3.
-   Target API then should accept that request, do its own business and return a `200` response.
+    this time with a DPoP proof that contains the RS provided `nonce` obtained at step 3.
+    Target API then should accept that request, do its own business and return a `200` response.
 
 If you send multiple requests to the same API, instead of using individual calls to `requests.get()`,
 `requests.post()` etc., you should use a `requests.Session` or an `ApiClient`.
@@ -1294,8 +1293,8 @@ which means that you can also write the relative path without the `/` and it wil
 api.get("resource/foo")  # will also send a GET to https://myapi.local/root/resource/foo
 ```
 
-You may also pass the path as an iterable of strings
-(or string-able objects), in which case they will be joined with a `/` and appended to the url path:
+You may also pass the path as an iterable of strings (or string-able objects),
+in which case they will be joined with a `/` and appended to the url path:
 
 ```python
 # will send a GET to https://myapi.local/root/resource/foo

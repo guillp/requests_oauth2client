@@ -175,13 +175,86 @@ filterwarnings = [
     "ignore::DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead."
 ]
 
+[tool.rumdl]
+# All repos use MkDocs for documentation.
+flavor = "mkdocs"
+# Enable opt-in rules that enforce correctness (not style preferences).
+extend-enable = [
+  "MD060",  # Table formatting
+  "MD074",  # MkDocs nav validation (requires flavor = "mkdocs")
+  "MD083",  # Detect mojibake (encoding issues)
+  "MD084",  # Invisible characters
+  "MD087",  # Unused disable comments
+  "MD095",  # Link confusables (homograph attack prevention)
+  "MD098",  # Blanket disable prevention (require named rules)
+]
+
 [tool.rumdl.MD013]
+# Match the project's Python line-length (ruff).
 line-length = 120
 reflow = true
 reflow-mode = "semantic-line-breaks"
+# Code blocks are formatted by ruff/shfmt via code-block-tools.
+code-blocks = false
+# Tables are formatted by MD060.
+tables = false
 
-[tool.rumdl.per-file-ignores]
-"README.md" = ["MD052"]
+[tool.rumdl.MD046]
+# Enforce fenced code blocks (```) over indented code blocks.
+style = "fenced"
+
+[tool.rumdl.MD048]
+# Enforce backtick fences (```) over tilde fences (~~~).
+style = "backtick"
+
+[tool.rumdl.MD007]
+# Consistent 4-space list indentation (fixed, not text-aligned).
+# MkDocs/Python-Markdown requires 4-space indentation for nested lists.
+style = "fixed"
+indent = 4
+
+[tool.rumdl.MD077]
+# Require every continuation line to align to its item's content column.
+# Flags tight lazy continuation that the default "any" style accepts.
+style = "aligned"
+
+[tool.rumdl.MD060]
+# Align table columns visually for readability.
+style = "aligned"
+
+[tool.rumdl.MD014]
+# Disabled: `$ ` prompt detection in console blocks is a false positive.
+enabled = false
+
+[tool.rumdl.MD033]
+# Allow common HTML elements used in documentation.
+allowed-elements = ["br", "details", "summary", "kbd", "sub", "sup"]
 
 [tool.rumdl.MD057]
 enabled = false
+
+[tool.rumdl.per-file-ignores]
+"README.md" = ["MD052"]
+# MkDocs template files don't start with a markdown heading.
+"docs/api.md" = ["MD041"]
+"docs/index.md" = ["MD041"]
+"docs/contributing.md" = ["MD041"]
+
+[tool.rumdl.code-block-tools]
+enabled = true
+on-missing-tool-binary = "fail"
+# Strict: fail on code blocks with unconfigured languages.
+on-missing-language-definition = "fail"
+
+[tool.rumdl.code-block-tools.languages]
+# Python code blocks are formatted with ruff.
+python = { format = ["ruff:format"] }
+# Shell code blocks are formatted with shfmt.
+# URLs containing placeholders (e.g. <your_username>) must be quoted
+# to prevent shfmt from misinterpreting < and > as redirection.
+shell = { format = ["shfmt"] }
+# Console blocks contain shell commands with `$ ` prompt prefixes,
+# which are not valid shell script and cannot be formatted.
+console = { enabled = false }
+# Plain text blocks have nothing to format.
+text = { enabled = false }

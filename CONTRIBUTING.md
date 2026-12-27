@@ -52,40 +52,40 @@ Here's how to set up `requests_oauth2client` for local development.
 
 1. Clone your fork locally
 
-   ```bash
-   git clone https://github.com/<your_github_username_here>/requests_oauth2client.git
-   ```
+    ```bash
+    git clone "https://github.com/<your_github_username_here>/requests_oauth2client.git"
+    ```
 
 1. Ensure [uv](https://docs.astral.sh/uv/) is installed.
 
 1. Install dependencies and start your virtualenv:
 
-   ```bash
-   uv sync --all-extras
-   ```
+    ```bash
+    uv sync --all-extras
+    ```
 
 1. Create a branch for local development:
 
-   ```bash
-   git checkout -b name-of-your-bugfix-or-feature
-   ```
+    ```bash
+    git checkout -b name-of-your-bugfix-or-feature
+    ```
 
 Now you can make your changes locally.
 
 1. When you're done making changes, check that your changes pass the tests, including testing other Python versions,
-   with tox:
+    with tox:
 
-   ```bash
-   tox
-   ```
+    ```bash
+    tox
+    ```
 
 1. Commit your changes and push your branch to GitHub:
 
-   ```bash
-   git add .
-   git commit -m "Your detailed description of your changes."
-   git push origin name-of-your-bugfix-or-feature
-   ```
+    ```bash
+    git add .
+    git commit -m "Your detailed description of your changes."
+    git push origin name-of-your-bugfix-or-feature
+    ```
 
 1. Submit a pull request through the GitHub website.
 
@@ -95,10 +95,10 @@ Before you submit a pull request, check that it meets these guidelines:
 
 1. The pull request should include tests.
 1. If the pull request adds functionality, the docs should be updated.
-   Put your new functionality into a function with a docstring, and add the feature to the list in README.md.
+    Put your new functionality into a function with a docstring, and add the feature to the list in README.md.
 1. The pull request should work for Python 3.11+ and for PyPy.
-   Check <https://github.com/guillp/requests_oauth2client/actions> and make sure that the tests pass
-   for all supported Python versions.
+    Check <https://github.com/guillp/requests_oauth2client/actions> and make sure that the tests pass
+    for all supported Python versions.
 
 ## Tips
 
