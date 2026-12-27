@@ -191,4 +191,10 @@ enabled = true
 on-missing-tool-binary = "fail"
 
 [tool.rumdl.code-block-tools.languages]
+# Python code blocks are formatted with ruff.
 python = { format = ["ruff:format"] }
+# Shell blocks may contain documentation placeholders (e.g. <your_username>)
+# that formatters would misinterpret as shell redirection. Disabled for safety.
+shell = { enabled = false }
+# Plain text blocks have nothing to format.
+text = { enabled = false }
