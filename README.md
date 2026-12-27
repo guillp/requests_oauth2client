@@ -58,28 +58,28 @@ Please note that despite the name, this library has no relationship with Google
 - [Documentation](#documentation)
 - [Installation](#installation)
 - [Usage](#usage)
-  - [Calling APIs with Access Tokens](#calling-apis-with-access-tokens)
-  - [Using an OAuth2Client](#using-an-oauth2client)
-  - [Obtaining tokens](#obtaining-tokens)
-    - [Client Credentials grant](#client-credentials-grant)
-    - [Authorization Code Grant](#authorization-code-grant)
-    - [Refreshing tokens](#refreshing-tokens)
-    - [JWT Bearer grant](#jwt-bearer-grant)
-    - [Resource Owner Password grant](#resource-owner-password-grant)
-    - [Device Authorization Grant](#device-authorization-grant)
-    - [Client-Initiated BackChannel Authentication (CIBA)](#client-initiated-backchannel-authentication-ciba)
-    - [Token Exchange](#token-exchange)
-  - [Supported Client Authentication Methods](#supported-client-authentication-methods)
-  - [Token Revocation](#token-revocation)
-  - [Token Introspection](#token-introspection)
-  - [UserInfo Requests](#userinfo-requests)
-  - [Initializing an OAuth2Client from a discovery document](#initializing-an-oauth2client-from-a-discovery-document)
-  - [Using DPoP](#using-dpop)
-  - [Specialized API Client](#specialized-api-client)
-  - [Token and Authorization Requests serialization](#token-and-authorization-requests-serialization)
-  - [Flask integration](#flask-integration)
-  - [Error handling](#error-handling)
-  - [Vendor-Specific clients](#vendor-specific-clients)
+    - [Calling APIs with Access Tokens](#calling-apis-with-access-tokens)
+    - [Using an OAuth2Client](#using-an-oauth2client)
+    - [Obtaining tokens](#obtaining-tokens)
+        - [Client Credentials grant](#client-credentials-grant)
+        - [Authorization Code Grant](#authorization-code-grant)
+        - [Refreshing tokens](#refreshing-tokens)
+        - [JWT Bearer grant](#jwt-bearer-grant)
+        - [Resource Owner Password grant](#resource-owner-password-grant)
+        - [Device Authorization Grant](#device-authorization-grant)
+        - [Client-Initiated BackChannel Authentication (CIBA)](#client-initiated-backchannel-authentication-ciba)
+        - [Token Exchange](#token-exchange)
+    - [Supported Client Authentication Methods](#supported-client-authentication-methods)
+    - [Token Revocation](#token-revocation)
+    - [Token Introspection](#token-introspection)
+    - [UserInfo Requests](#userinfo-requests)
+    - [Initializing an OAuth2Client from a discovery document](#initializing-an-oauth2client-from-a-discovery-document)
+    - [Using DPoP](#using-dpop)
+    - [Specialized API Client](#specialized-api-client)
+    - [Token and Authorization Requests serialization](#token-and-authorization-requests-serialization)
+    - [Flask integration](#flask-integration)
+    - [Error handling](#error-handling)
+    - [Vendor-Specific clients](#vendor-specific-clients)
 
 ## Documentation
 
@@ -231,9 +231,9 @@ Using [OAuth2Client] directly is useful for testing or debugging OAuth 2.x flows
 but it may not be suitable for actual applications where tokens must be obtained, used during their lifetime,
 then obtained again or refreshed once they are expired.
 `requests_oauth2client` contains several [requests][] compatible Auth Handlers (as subclasses of
-[requests.auth.AuthBase](https://requests.readthedocs.io/en/latest/user/advanced/#custom-authentication)), that will
-take care of obtaining tokens when required, then will cache those tokens until they are expired, and will obtain new
-ones (or refresh them, when possible), once the initial token is expired.
+[requests.auth.AuthBase](https://requests.readthedocs.io/en/latest/user/advanced/#custom-authentication)),
+that will take care of obtaining tokens when required, then will cache those tokens until they are expired,
+and will obtain new ones (or refresh them, when possible), once the initial token is expired.
 Those are best used with a [requests.Session][], or an [ApiClient],
 which is a wrapper around [requests.Session][] with a few enhancements as described below.
 
@@ -1203,10 +1203,9 @@ response = requests.get(
 )
 ```
 
-Assuming that both the Authorization Server (at `https://as.local`) and the Resource Server
-(at `https://my.api.local`)
-require the use of `DPoP` nonces, then at least 4 different requests are sent
-as a result of the `requests.get()` call above:
+Assuming that both the Authorization Server (at `https://as.local`)
+and the Resource Server (at `https://my.api.local`) require the use of `DPoP` nonces,
+then at least 4 different requests are sent as a result of the `requests.get()` call above:
 
 1. The first request is to get a token from the Authorization Server,
    here using a *Client Credentials* grant and including a DPoP proof.
@@ -1223,8 +1222,8 @@ as a result of the `requests.get()` call above:
    and a DPoP proof that does not yet contain a `nonce`.
    The response from this call is a `401` with at least these 2 response headers:
 
-   - a `WWW-Authenticate: DPoP error="use_dpop_nonce"` header, indicating that a DPoP `nonce` is requested,
-   - and a `DPoP-Nonce` header containing the `nonce` to use.
+    - a `WWW-Authenticate: DPoP error="use_dpop_nonce"` header, indicating that a DPoP `nonce` is requested,
+    - and a `DPoP-Nonce` header containing the `nonce` to use.
 
 1. a request is sent again to the target API,
    this time with a DPoP proof that contains the RS provided `nonce` obtained at step 3.
@@ -1294,8 +1293,8 @@ which means that you can also write the relative path without the `/` and it wil
 api.get("resource/foo")  # will also send a GET to https://myapi.local/root/resource/foo
 ```
 
-You may also pass the path as an iterable of strings
-(or string-able objects), in which case they will be joined with a `/` and appended to the url path:
+You may also pass the path as an iterable of strings (or string-able objects),
+in which case they will be joined with a `/` and appended to the url path:
 
 ```python
 # will send a GET to https://myapi.local/root/resource/foo
