@@ -185,3 +185,10 @@ reflow-mode = "semantic-line-breaks"
 
 [tool.rumdl.MD057]
 enabled = false
+
+[tool.rumdl.code-block-tools]
+enabled = true
+on-missing-tool-binary = "fail"
+
+[tool.rumdl.code-block-tools.languages]
+python = { format = ["ruff:format"] }

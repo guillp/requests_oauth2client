@@ -10,7 +10,7 @@ Tell us what happened, what went wrong, and what you expected to happen.
 
 ### What I Did
 
-```python
+```text
 Paste the code you ran and the output.
 If there was a crash, please include the full traceback here.
 ```
